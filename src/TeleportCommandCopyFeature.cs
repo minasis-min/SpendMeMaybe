@@ -20,14 +20,14 @@ internal sealed unsafe class TeleportCommandCopyFeature : IDisposable
     private readonly object gate;
     private bool disposed;
     private ushort? prefixColor;
-    public string Status { get; private set; } = "待機中";
+    public string Status { get; private set; } = PluginText.Get("Idle");
     public TeleportCopyCompatibility Report { get; }
     public TeleportCommandCopyFeature(IContextMenu menus, IDataManager data, IClientState client, IPluginLog log,
         object gate, Func<bool> enabled, Func<TeleportCommandProvider> provider)
     {
         this.gate=gate; this.menus=menus; this.data=data; this.client=client; this.log=log; this.enabled=enabled; this.provider=provider;
         Report=TeleportCopyCompatibility.Check();
-        if (!Report.Compatible) { Status="この環境では利用できません。ログを確認してください"; log.Warning("テレポコマンドコピーを停止: {Reason}", Report.Detail); }
+        if (!Report.Compatible) { Status=PluginText.Get("UnavailableInThisEnvironmentCheckThe"); log.Warning("テレポコマンドコピーを停止: {Reason}", Report.Detail); }
         menus.OnMenuOpened+=OnMenu;
     }
     private TeleportCommandDestination Describe(TeleportInfo info)
@@ -49,14 +49,14 @@ internal sealed unsafe class TeleportCommandCopyFeature : IDisposable
     private void OnMenuLocked(IMenuOpenedArgs args)
     {
         if(disposed || !enabled() || !client.IsLoggedIn || args.MenuType!=ContextMenuType.Default || args.AddonName!="Teleport") return;
-        if(!Report.Compatible) { Status="この環境では利用できません。ログを確認してください"; return; }
+        if(!Report.Compatible) { Status=PluginText.Get("UnavailableInThisEnvironmentCheckThe"); return; }
         try {
             var owner=(AtkUnitBase*)args.AddonPtr;
             var agent=AgentTeleport.Instance();
             if(owner==null || !owner->IsVisible || agent==null || agent->AddonId!=owner->Id || agent->AetheryteList==null) return;
             var count=agent->AetheryteList->LongCount;
             var index=agent->ContextMenuAetheryteIndex;
-            if(count is <1 or >1024 || agent->AetheryteCount is <1 or >1024 || index>=count || index>=agent->AetheryteCount) { Status="行き先一覧を開き直してください"; return; }
+            if(count is <1 or >1024 || agent->AetheryteCount is <1 or >1024 || index>=count || index>=agent->AetheryteCount) { Status=PluginText.Get("ReopenTheDestinationList"); return; }
             var selected=Describe((*agent->AetheryteList)[index]);
             var candidates=new List<TeleportCommandDestination>((int)count);
             for(var i=0;i<count;i++) candidates.Add(Describe((*agent->AetheryteList)[i]));
@@ -64,15 +64,15 @@ internal sealed unsafe class TeleportCommandCopyFeature : IDisposable
             var valid=TeleportCommandCopy.TryBuild(format,selected,candidates,out var command,out var reason);
             if(!valid) Status=reason;
             args.AddMenuItem(new MenuItem {
-                Name="コマンドをコピー", PrefixChar='S', PrefixColor=GetPrefixColor(), IsEnabled=valid,
+                Name=PluginText.Get("CopyCommand"), PrefixChar='S', PrefixColor=GetPrefixColor(), IsEnabled=valid,
                 OnClicked=_ => { lock (gate) {
                     if(disposed || !enabled() || !valid || !client.IsLoggedIn) return;
-                    if(provider()!=format) { Status="コピー形式が変更されました。右クリックし直してください"; return; }
-                    try { ImGui.SetClipboardText(command); Status="コピーしました: "+command; }
-                    catch(Exception e) { Status="コピーできませんでした"; log.Error(e,"Teleport command clipboard failed"); }
+                    if(provider()!=format) { Status=PluginText.Get("TheCommandFormatChangedOpenThe"); return; }
+                    try { ImGui.SetClipboardText(command); Status=PluginText.Get("Copied")+command; }
+                    catch(Exception e) { Status=PluginText.Get("CouldNotCopyTheCommand"); log.Error(e,"Teleport command clipboard failed"); }
                 }}
             });
-        } catch(Exception e) { Status="行き先を取得できませんでした"; log.Error(e,"Teleport command menu failed"); }
+        } catch(Exception e) { Status=PluginText.Get("CouldNotReadTheDestination"); log.Error(e,"Teleport command menu failed"); }
     }
     public void Dispose() { lock (gate) { if(disposed)return; disposed=true; menus.OnMenuOpened-=OnMenu; } }
 }

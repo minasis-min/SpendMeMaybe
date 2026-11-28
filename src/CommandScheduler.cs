@@ -28,7 +28,7 @@ public sealed class CommandScheduler(Func<double> clock)
     {
         if (!Enum.IsDefined(behavior)) return false;
         if (Active && behavior == ReclickBehavior.Ignore) return false;
-        if (Active && behavior == ReclickBehavior.Cancel) { Cancel("アイコンクリック"); return false; }
+        if (Active && behavior == ReclickBehavior.Cancel) { Cancel(PluginText.Get("IconClicked")); return false; }
         // A malformed replacement never destroys a valid running sequence.
         if (character == 0 || !CommandSequence.TryParseSteps(text, out var steps, out _)) return false;
         current = new(steps, character, Math.Clamp(timeout, 5, 120), clock());
@@ -43,8 +43,8 @@ public sealed class CommandScheduler(Func<double> clock)
     private void Complete() { current = null; reason = ""; state = CommandRunState.Completed; }
     private bool SameCharacter(Run run, CommandEnvironment env)
     {
-        if (!env.LoggedIn) { Cancel("ログアウト"); return false; }
-        if (env.Character != run.Character) { Cancel("キャラクター変更"); return false; }
+        if (!env.LoggedIn) { Cancel(PluginText.Get("LoggedOut")); return false; }
+        if (env.Character != run.Character) { Cancel(PluginText.Get("CharacterChanged")); return false; }
         return true;
     }
     public void Tick(Func<CommandEnvironment> environment, Action<string> send)
@@ -65,7 +65,7 @@ public sealed class CommandScheduler(Func<double> clock)
             if (now < run.WaitUntil) { state = CommandRunState.Waiting; return; }
             // The last wait releases the lock even if the game is still loading.
             if (run.Index == run.Steps.Length) { Complete(); return; }
-            if (run.Held >= run.Timeout) { Cancel("保留タイムアウト"); return; }
+            if (run.Held >= run.Timeout) { Cancel(PluginText.Get("HoldTimedOut")); return; }
             if (!env.CanSend) { state = CommandRunState.Holding; return; }
             var resuming = run.NeedsStable;
             if (resuming && now - run.SafeSince!.Value < .5) { state = CommandRunState.Stabilizing; return; }
@@ -98,7 +98,7 @@ public sealed class CommandScheduler(Func<double> clock)
                 if (resuming) return;
             }
         }
-        catch { Cancel("実行時エラー"); throw; }
+        catch { Cancel(PluginText.Get("RuntimeError")); throw; }
         finally { dispatching = false; }
     }
     public CommandRunStatus Status()

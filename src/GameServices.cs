@@ -11,6 +11,15 @@ public sealed class ItemCatalog(IDataManager data)
 {
     private Dictionary<uint, ItemInfo>? items;
     private IReadOnlyList<ItemInfo>? tokens;
+    private ClientLanguage language = ClientLanguage.Japanese;
+    internal void SetLanguage(ClientLanguage value)
+    {
+        if (language == value) return;
+        language = value;
+        items = null;
+        tokens = null;
+        Error = TokenError = "";
+    }
     public string Error { get; private set; } = "";
     public string TokenError { get; private set; } = "";
     public IReadOnlyCollection<ItemInfo> All { get { Ensure(); return items!.Values; } }
@@ -31,9 +40,9 @@ public sealed class ItemCatalog(IDataManager data)
                 tokens = items!.Values.Where(x => (x.IsCurrency || active.Contains(x.Id) || tribal.Contains(x.Id)) && !retired.Contains(x.Id))
                     .Select(x => x with { Group = CurrencyGroups.Resolve(x.Id, active.Contains(x.Id), tribal.Contains(x.Id)) })
                     .OrderBy(x => x.Group).ThenBy(x => x.Name, StringComparer.Ordinal).ToArray();
-                if (tokens.Count == 0) TokenError = "通貨リストを取得できません。下の名前検索を利用してください。";
+                if (tokens.Count == 0) TokenError = PluginText.Get("CouldNotLoadTheCurrencyList");
             }
-            catch { tokens = []; TokenError = "通貨リストを取得できません。下の名前検索を利用してください。"; }
+            catch { tokens = []; TokenError = PluginText.Get("CouldNotLoadTheCurrencyList"); }
             return tokens;
         }
     }
@@ -42,7 +51,7 @@ public sealed class ItemCatalog(IDataManager data)
         if (items != null) return;
         try
         {
-            var sheet = data.GetExcelSheet<Item>(ClientLanguage.Japanese);
+            var sheet = data.GetExcelSheet<Item>(language);
             items = new();
             foreach (var row in sheet)
             {
@@ -51,16 +60,16 @@ public sealed class ItemCatalog(IDataManager data)
                     CurrencyKinds.IsWalletCurrency(row.RowId, row.ItemUICategory.RowId, row.FilterGroup, row.StackSize));
             }
         }
-        catch { items = new(); Error = "日本語のゲームデータを取得できません。再ロードしてください。"; }
+        catch { items = new(); Error = PluginText.Get("CouldNotLoadItemDataReload"); }
         try
         {
-            foreach (var row in data.GetExcelSheet<EventItem>(ClientLanguage.Japanese))
+            foreach (var row in data.GetExcelSheet<EventItem>(language))
             {
                 var info = ItemInfo.EventItem(row.RowId, row.Singular.ExtractText(), row.Icon);
                 if (info != null) items[info.Id] = info;
             }
         }
-        catch { Error = "「だいじなもの」のゲームデータを取得できません。再ロードしてください。"; }
+        catch { Error = PluginText.Get("CouldNotLoadKeyItemData"); }
     }
 }
 public static class InventoryReader
@@ -71,17 +80,17 @@ public static class InventoryReader
         try
         {
             var manager = InventoryManager.Instance();
-            if (manager == null) return new(null, "インベントリ未取得");
+            if (manager == null) return new(null, PluginText.Get("InventoryUnavailable"));
             if (info.IsEventItem)
             {
                 var keyItems = manager->GetInventoryContainer(InventoryType.KeyItems);
-                if (keyItems == null || !keyItems->IsLoaded) return new(null, "だいじなものの読み込み待ち");
-                if (keyItems->Size <= 0 || keyItems->Size > 1000) return new(null, "だいじなものの形式を確認できません");
+                if (keyItems == null || !keyItems->IsLoaded) return new(null, PluginText.Get("WaitingForKeyItems"));
+                if (keyItems->Size <= 0 || keyItems->Size > 1000) return new(null, PluginText.Get("CouldNotVerifyTheKeyItem"));
                 long count = 0;
                 for (var index = 0; index < keyItems->Size; index++)
                 {
                     var slot = keyItems->GetInventorySlot(index);
-                    if (slot == null) return new(null, "だいじなものの取得が完了していません");
+                    if (slot == null) return new(null, PluginText.Get("KeyItemsAreStillLoading"));
                     // EventItem ids are already full ids; do not normalize them as HQ item ids.
                     if (slot->ItemId == info.Id) count += slot->Quantity;
                 }
@@ -91,8 +100,8 @@ public static class InventoryReader
             foreach (var type in Bags)
             {
                 var bag = manager->GetInventoryContainer(type);
-                if (bag == null || !bag->IsLoaded) return new(null, "所持品の読み込み待ち");
-                if (bag->Size <= 0 || bag->Size > 200) return new(null, "所持品の形式を確認できません");
+                if (bag == null || !bag->IsLoaded) return new(null, PluginText.Get("WaitingForInventory"));
+                if (bag->Size <= 0 || bag->Size > 200) return new(null, PluginText.Get("CouldNotVerifyTheInventory"));
             }
             // Collectable-capable rows use explicit slots: include ordinary NQ/HQ only,
             // independent of the native count function's collectability semantics.
@@ -102,12 +111,12 @@ public static class InventoryReader
                 foreach (var type in Bags)
                 {
                     var bag = manager->GetInventoryContainer(type);
-                    if (bag == null || !bag->IsLoaded) return new(null, "所持品の読み込み待ち");
-                    if (bag->Size <= 0 || bag->Size > 200) return new(null, "所持品の形式を確認できません");
+                    if (bag == null || !bag->IsLoaded) return new(null, PluginText.Get("WaitingForInventory"));
+                    if (bag->Size <= 0 || bag->Size > 200) return new(null, PluginText.Get("CouldNotVerifyTheInventory"));
                     for (var index = 0; index < bag->Size; index++)
                     {
                         var slot = bag->GetInventorySlot(index);
-                        if (slot == null) return new(null, "所持品の取得が完了していません");
+                        if (slot == null) return new(null, PluginText.Get("InventoryIsStillLoading"));
                         if ((slot->Flags & InventoryItem.ItemFlags.Collectable) == 0 && slot->GetBaseItemId() == info.Id)
                             total += slot->Quantity;
                     }
@@ -117,9 +126,9 @@ public static class InventoryReader
             var nq = manager->GetInventoryItemCount(info.Id, false, false, false);
             // Currency counts are queried only once; they do not have an HQ variant.
             var hq = info.CanBeHq ? manager->GetInventoryItemCount(info.Id, true, false, false) : 0;
-            return nq < 0 || hq < 0 ? new(null, "所持数を取得できません") : new((long)nq + hq);
+            return nq < 0 || hq < 0 ? new(null, PluginText.Get("ItemCountUnavailable")) : new((long)nq + hq);
         }
-        catch { return new(null, "所持数の取得に失敗しました"); }
+        catch { return new(null, PluginText.Get("CouldNotReadTheItemCount")); }
     }
 }
 
@@ -131,7 +140,7 @@ internal sealed class SlashCommandAction(ICommandManager commands)
     private static unsafe void SendToGame(string text)
     {
         var module = UIModule.Instance();
-        if (module == null) throw new InvalidOperationException("ゲームのコマンド受付が準備できていません。");
+        if (module == null) throw new InvalidOperationException(PluginText.Get("TheGameIsNotReadyTo"));
         var message = Utf8String.FromString(text);
         try { module->ProcessChatBoxEntry(message); }
         finally { message->Dtor(true); }

@@ -9,7 +9,8 @@ public sealed class SettingsStore(string path)
     private long? saveAt;
     private long retryAt;
     public bool Protected { get; private set; }
-    public string Notice { get; private set; } = "";
+    private string? noticeKey;
+    public string Notice => noticeKey == null ? "" : PluginText.Get(noticeKey);
 
     public void QueueSave(long now)
     {
@@ -51,7 +52,7 @@ public sealed class SettingsStore(string path)
         }
         catch (Exception ex)
         {
-            Protected = true; Notice = "設定を読み込めませんでした。元ファイルを保護し、自動保存を停止しています。無効化後に設定ファイルを確認してください。";
+            Protected = true; noticeKey = "CouldNotLoadSettingsAutosaveIs";
             System.Diagnostics.Debug.WriteLine(ex.GetType().Name); return new();
         }
     }
@@ -66,8 +67,8 @@ public sealed class SettingsStore(string path)
             using (var stream = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None))
             { JsonSerializer.Serialize(stream, settings, Options); stream.Flush(true); }
             if (File.Exists(path)) File.Replace(temp, path, path + ".bak"); else File.Move(temp, path);
-            Notice = ""; return true;
+            noticeKey = null; return true;
         }
-        catch { Notice = "設定を保存できませんでした。保存先の空き容量・アクセス権を確認してください。"; return false; }
+        catch { noticeKey = "CouldNotSaveSettingsCheckThe"; return false; }
     }
 }

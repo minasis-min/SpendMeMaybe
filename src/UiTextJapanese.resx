@@ -1,0 +1,513 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="Language" xml:space="preserve">
+    <value>言語</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>追加</value>
+  </data>
+  <data name="Add2" xml:space="preserve">
+    <value> 追加</value>
+  </data>
+  <data name="AddASpaceBeforeWaitThrough" xml:space="preserve">
+    <value>waitは行末に空白を挟んで &lt;wait.1&gt;〜&lt;wait.60&gt; と指定してください。</value>
+  </data>
+  <data name="AddItems" xml:space="preserve">
+    <value>貨幣を追加</value>
+  </data>
+  <data name="AlliedSocieties" xml:space="preserve">
+    <value>友好部族</value>
+  </data>
+  <data name="AlreadyTracked" xml:space="preserve">
+    <value>登録済み</value>
+  </data>
+  <data name="AltDragToMove" xml:space="preserve">
+    <value>Alt＋ドラッグで移動できます。</value>
+  </data>
+  <data name="AltDragToMoveTheOverlay" xml:space="preserve">
+    <value>Alt＋ドラッグなら、通常表示でも移動できます。</value>
+  </data>
+  <data name="AlwaysShow" xml:space="preserve">
+    <value>常に表示</value>
+  </data>
+  <data name="AnotherDestinationMatchesThisNameThe" xml:space="preserve">
+    <value>同名・部分一致する別の行き先があるためコピーできません</value>
+  </data>
+  <data name="ArrangeIconOnlyItemsSideBy" xml:space="preserve">
+    <value>アイコンだけの項目を横に並べる</value>
+  </data>
+  <data name="AtOrAboveThreshold" xml:space="preserve">
+    <value>指定数以上</value>
+  </data>
+  <data name="AtOrBelowThreshold" xml:space="preserve">
+    <value>指定数以下</value>
+  </data>
+  <data name="Background" xml:space="preserve">
+    <value>背景</value>
+  </data>
+  <data name="BackgroundOpacity" xml:space="preserve">
+    <value>背景の濃さ</value>
+  </data>
+  <data name="BottomToTop" xml:space="preserve">
+    <value>下から上</value>
+  </data>
+  <data name="CancelAndRunTheClickedItem" xml:space="preserve">
+    <value>現在の実行を中止し、クリック先を実行する</value>
+  </data>
+  <data name="CancelRun" xml:space="preserve">
+    <value>実行を中止</value>
+  </data>
+  <data name="CancelTheCurrentRun" xml:space="preserve">
+    <value>現在の実行を中止する</value>
+  </data>
+  <data name="Cancelled" xml:space="preserve">
+    <value>中止: </value>
+  </data>
+  <data name="CancelledManually" xml:space="preserve">
+    <value>手動中止</value>
+  </data>
+  <data name="ChangeColorWhenTheConditionIs" xml:space="preserve">
+    <value>条件に応じて色を変える</value>
+  </data>
+  <data name="CharacterChanged" xml:space="preserve">
+    <value>キャラクター変更</value>
+  </data>
+  <data name="CheckingReadiness" xml:space="preserve">
+    <value>再開確認中</value>
+  </data>
+  <data name="ClickingAnIconDuringARun" xml:space="preserve">
+    <value>実行中のアイコンクリック</value>
+  </data>
+  <data name="ColorRule" xml:space="preserve">
+    <value>色を変える条件</value>
+  </data>
+  <data name="Combat" xml:space="preserve">
+    <value>戦闘</value>
+  </data>
+  <data name="Command" xml:space="preserve">
+    <value>コマンド: </value>
+  </data>
+  <data name="CommandExecution" xml:space="preserve">
+    <value>コマンド実行</value>
+  </data>
+  <data name="CommandNone" xml:space="preserve">
+    <value>コマンド: 未設定</value>
+  </data>
+  <data name="CommandProvider" xml:space="preserve">
+    <value>使用するプラグイン</value>
+  </data>
+  <data name="Commands" xml:space="preserve">
+    <value>コマンド</value>
+  </data>
+  <data name="CommandsAreDisabledInDemoMode" xml:space="preserve">
+    <value>Demo中はコマンドを実行しません。</value>
+  </data>
+  <data name="CommandsPauseDuringTransitionsAndCutscenes" xml:space="preserve">
+    <value>読み込み・ムービー中は保留し、復帰後0.5秒の確認で再開します。wait時間は保留に含みません。</value>
+  </data>
+  <data name="CommandsThatHaveAlreadyBeenSent" xml:space="preserve">
+    <value>切り替えても、すでに送ったコマンドは取り消せません。</value>
+  </data>
+  <data name="CommandsUpToLines" xml:space="preserve">
+    <value>コマンド（最大5行）</value>
+  </data>
+  <data name="Complete" xml:space="preserve">
+    <value>完了</value>
+  </data>
+  <data name="ConsecutiveIconsShareARowEven" xml:space="preserve">
+    <value>上下方向でも、連続するアイコンは同じ行に並べます。</value>
+  </data>
+  <data name="Copied" xml:space="preserve">
+    <value>コピーしました: </value>
+  </data>
+  <data name="CopyCommand" xml:space="preserve">
+    <value>コマンドをコピー</value>
+  </data>
+  <data name="CouldNotCopyTheCommand" xml:space="preserve">
+    <value>コピーできませんでした</value>
+  </data>
+  <data name="CouldNotLoadItemDataReload" xml:space="preserve">
+    <value>日本語のゲームデータを取得できません。再ロードしてください。</value>
+  </data>
+  <data name="CouldNotLoadKeyItemData" xml:space="preserve">
+    <value>「だいじなもの」のゲームデータを取得できません。再ロードしてください。</value>
+  </data>
+  <data name="CouldNotLoadSettingsAutosaveIs" xml:space="preserve">
+    <value>設定を読み込めませんでした。元ファイルを保護し、自動保存を停止しています。無効化後に設定ファイルを確認してください。</value>
+  </data>
+  <data name="CouldNotLoadTheCurrencyList" xml:space="preserve">
+    <value>通貨リストを取得できません。下の名前検索を利用してください。</value>
+  </data>
+  <data name="CouldNotReadTheDestination" xml:space="preserve">
+    <value>行き先を取得できませんでした</value>
+  </data>
+  <data name="CouldNotReadTheItemCount" xml:space="preserve">
+    <value>所持数の取得に失敗しました</value>
+  </data>
+  <data name="CouldNotSaveSettingsCheckThe" xml:space="preserve">
+    <value>設定を保存できませんでした。保存先の空き容量・アクセス権を確認してください。</value>
+  </data>
+  <data name="CouldNotVerifyTheInventory" xml:space="preserve">
+    <value>所持品の形式を確認できません</value>
+  </data>
+  <data name="CouldNotVerifyTheKeyItem" xml:space="preserve">
+    <value>だいじなものの形式を確認できません</value>
+  </data>
+  <data name="Count" xml:space="preserve">
+    <value>所持数: {0}</value>
+  </data>
+  <data name="Count2" xml:space="preserve">
+    <value>所持数: </value>
+  </data>
+  <data name="CountsNQAndHQItemsIn" xml:space="preserve">
+    <value>本人のバッグ内NQ＋HQ、貨幣、だいじなもの。装備・収集品・アーマリー・サドルバッグ・リテイナー・FCは含みません。</value>
+  </data>
+  <data name="Currency" xml:space="preserve">
+    <value>通貨</value>
+  </data>
+  <data name="CurrencyList" xml:space="preserve">
+    <value>通貨リスト</value>
+  </data>
+  <data name="CurrentItem" xml:space="preserve">
+    <value>実行中の貨幣: </value>
+  </data>
+  <data name="DalamudDefault" xml:space="preserve">
+    <value>Dalamud標準</value>
+  </data>
+  <data name="DemoPositioning" xml:space="preserve">
+    <value>Demo（位置調整）</value>
+  </data>
+  <data name="DestinationNameUnavailable" xml:space="preserve">
+    <value>行き先名を取得できません</value>
+  </data>
+  <data name="Direction" xml:space="preserve">
+    <value>並べる方向</value>
+  </data>
+  <data name="Disabled" xml:space="preserve">
+    <value>無効</value>
+  </data>
+  <data name="EachLineIncludingTheWaitMust" xml:space="preserve">
+    <value>入力行はwaitを含めUTF-8で500バイト以内です。</value>
+  </data>
+  <data name="EnableTeleportCommandCopying" xml:space="preserve">
+    <value>テレポコマンドをコピーする</value>
+  </data>
+  <data name="Enabled" xml:space="preserve">
+    <value>有効</value>
+  </data>
+  <data name="EndALineWithWaitThrough" xml:space="preserve">
+    <value>行末の &lt;wait.1&gt;〜&lt;wait.60&gt; で送信後に待機。処理の成功・完了は確認しません。</value>
+  </data>
+  <data name="EnterAnEnglishName" xml:space="preserve">
+    <value>日本語名を入力</value>
+  </data>
+  <data name="EnterUpToFiveCommands" xml:space="preserve">
+    <value>コマンドは最大5件です。</value>
+  </data>
+  <data name="ExampleTpAetheryteNameWithTeleporter" xml:space="preserve">
+    <value>例：/tp エーテライト名（Teleporter導入時）</value>
+  </data>
+  <data name="Extras" xml:space="preserve">
+    <value>追加機能</value>
+  </data>
+  <data name="Font" xml:space="preserve">
+    <value>フォント</value>
+  </data>
+  <data name="General" xml:space="preserve">
+    <value>共通</value>
+  </data>
+  <data name="HideAtOrAboveThreshold" xml:space="preserve">
+    <value>指定数以上で非表示</value>
+  </data>
+  <data name="HideAtOrBelowThreshold" xml:space="preserve">
+    <value>指定数以下で非表示</value>
+  </data>
+  <data name="HoldTimedOut" xml:space="preserve">
+    <value>保留タイムアウト</value>
+  </data>
+  <data name="HoldTimeoutIn" xml:space="preserve">
+    <value>保留タイムアウトまで</value>
+  </data>
+  <data name="HoldTimeoutSeconds" xml:space="preserve">
+    <value>保留タイムアウト（秒）</value>
+  </data>
+  <data name="IconClicked" xml:space="preserve">
+    <value>アイコンクリック</value>
+  </data>
+  <data name="IconSize" xml:space="preserve">
+    <value>アイコンサイズ</value>
+  </data>
+  <data name="Icons" xml:space="preserve">
+    <value>アイコン</value>
+  </data>
+  <data name="Idle" xml:space="preserve">
+    <value>待機中</value>
+  </data>
+  <data name="Ignore" xml:space="preserve">
+    <value>無視する</value>
+  </data>
+  <data name="InventoryIsStillLoading" xml:space="preserve">
+    <value>所持品の取得が完了していません</value>
+  </data>
+  <data name="InventoryUnavailable" xml:space="preserve">
+    <value>インベントリ未取得</value>
+  </data>
+  <data name="ItemCountUnavailable" xml:space="preserve">
+    <value>所持数を取得できません</value>
+  </data>
+  <data name="ItemMissingFromGameData" xml:space="preserve">
+    <value>ゲームデータに存在しない項目</value>
+  </data>
+  <data name="ItemSpacing" xml:space="preserve">
+    <value>項目の間隔</value>
+  </data>
+  <data name="ItemsCounted" xml:space="preserve">
+    <value>集計対象</value>
+  </data>
+  <data name="KeyItemsAreStillLoading" xml:space="preserve">
+    <value>だいじなものの取得が完了していません</value>
+  </data>
+  <data name="LastItem" xml:space="preserve">
+    <value>直前の貨幣: </value>
+  </data>
+  <data name="Layout" xml:space="preserve">
+    <value>レイアウト</value>
+  </data>
+  <data name="LeftToRight" xml:space="preserve">
+    <value>左から右</value>
+  </data>
+  <data name="LifestreamDoesNotAcceptThisDestination" xml:space="preserve">
+    <value>この行き先名はLifestreamのコマンドに使用できません</value>
+  </data>
+  <data name="LoggedOut" xml:space="preserve">
+    <value>ログアウト</value>
+  </data>
+  <data name="MoveToTheTopLeft" xml:space="preserve">
+    <value>位置を画面左上に戻す</value>
+  </data>
+  <data name="NamesAreHiddenForIconOnly" xml:space="preserve">
+    <value>貨幣名は「アイコンだけ表示」の項目には表示しません。</value>
+  </data>
+  <data name="NoCondition" xml:space="preserve">
+    <value>条件なし</value>
+  </data>
+  <data name="NoItemsToDisplayRightClick" xml:space="preserve">
+    <value>表示する貨幣がありません — 右クリックで設定</value>
+  </data>
+  <data name="NonCombat" xml:space="preserve">
+    <value>非戦闘</value>
+  </data>
+  <data name="NormalModeAppliesVisibilityRulesLeft" xml:space="preserve">
+    <value>通常表示：表示条件を適用し、左クリックでコマンドを実行できます。</value>
+  </data>
+  <data name="OnClick" xml:space="preserve">
+    <value>クリック</value>
+  </data>
+  <data name="OnHold" xml:space="preserve">
+    <value>保留中</value>
+  </data>
+  <data name="OpenSpendMeMaybeSettings" xml:space="preserve">
+    <value>Spend Me Maybeの設定を開く</value>
+  </data>
+  <data name="Other" xml:space="preserve">
+    <value>その他</value>
+  </data>
+  <data name="OutlineColor" xml:space="preserve">
+    <value>縁取りの色</value>
+  </data>
+  <data name="OutlineStrength" xml:space="preserve">
+    <value>縁取りの強さ</value>
+  </data>
+  <data name="OutlineText" xml:space="preserve">
+    <value>文字に縁取りを付ける</value>
+  </data>
+  <data name="PasteAndRunTheCommandWith" xml:space="preserve">
+    <value>コピーだけではテレポしません。実行には選択したプラグインが必要です。Teleporterの使用言語はゲームと揃えてください。</value>
+  </data>
+  <data name="Placement" xml:space="preserve">
+    <value>配置</value>
+  </data>
+  <data name="PlacementAndVisibility" xml:space="preserve">
+    <value>配置と表示</value>
+  </data>
+  <data name="PluginDisabled" xml:space="preserve">
+    <value>プラグイン無効化</value>
+  </data>
+  <data name="Queued" xml:space="preserve">
+    <value>送信待ち</value>
+  </data>
+  <data name="ReadinessCheckRemaining" xml:space="preserve">
+    <value>再開確認の残り</value>
+  </data>
+  <data name="ReopenTheDestinationList" xml:space="preserve">
+    <value>行き先一覧を開き直してください</value>
+  </data>
+  <data name="ResultsN0FirstShownTracked" xml:space="preserve">
+    <value>検索結果: {0:N0}件（先頭200件） / 登録: {1}/200件</value>
+  </data>
+  <data name="RightClickAnAetheryteInThe" xml:space="preserve">
+    <value>テレポ一覧からエーテライト名を右クリックしてサブコマンド「コマンドをコピー」を選び、クリップボードにコピーします。コマンドはLife StreamとTeleporterから選択できます。</value>
+  </data>
+  <data name="RightClickToOpenSettings" xml:space="preserve">
+    <value>右クリックで設定を開きます。</value>
+  </data>
+  <data name="RightToLeft" xml:space="preserve">
+    <value>右から左</value>
+  </data>
+  <data name="RuntimeError" xml:space="preserve">
+    <value>実行時エラー</value>
+  </data>
+  <data name="S" xml:space="preserve">
+    <value>{0}: {1:0.0}秒</value>
+  </data>
+  <data name="SearchByName" xml:space="preserve">
+    <value>名前で検索</value>
+  </data>
+  <data name="SearchByPartOfAnEnglish" xml:space="preserve">
+    <value>日本語名の一部で検索。旧貨幣・通常アイテム・だいじなものも追加できます。</value>
+  </data>
+  <data name="SearchTrackedItems" xml:space="preserve">
+    <value>登録した貨幣を検索</value>
+  </data>
+  <data name="SelectTheCommandFormatAgain" xml:space="preserve">
+    <value>コピー形式を選び直してください</value>
+  </data>
+  <data name="SettingsChanged" xml:space="preserve">
+    <value>設定変更</value>
+  </data>
+  <data name="ShowAtOrAboveThreshold" xml:space="preserve">
+    <value>指定数以上で表示</value>
+  </data>
+  <data name="ShowAtOrBelowThreshold" xml:space="preserve">
+    <value>指定数以下で表示</value>
+  </data>
+  <data name="ShowIconOnly" xml:space="preserve">
+    <value>アイコンだけ表示</value>
+  </data>
+  <data name="ShowItemNames" xml:space="preserve">
+    <value>貨幣名を表示</value>
+  </data>
+  <data name="ShowOverlay" xml:space="preserve">
+    <value>オーバーレイを表示</value>
+  </data>
+  <data name="ShowTheCountToTheLeft" xml:space="preserve">
+    <value>所持数をアイコンの左に表示</value>
+  </data>
+  <data name="ShowsAllEnabledItemsDragThe" xml:space="preserve">
+    <value>有効な貨幣をすべて表示。タイトルバーをドラッグして移動できます。</value>
+  </data>
+  <data name="SomeDestinationsSuchAsSharedHouses" xml:space="preserve">
+    <value>共有ハウス・アパルトメントなど、名前だけで場所を指定できない候補はコピーできません。</value>
+  </data>
+  <data name="Spacing" xml:space="preserve">
+    <value>間隔</value>
+  </data>
+  <data name="SpendMeMaybeDemo" xml:space="preserve">
+    <value>Spend Me Maybe（Demo・位置調整）###SpendMeMaybe.Overlay</value>
+  </data>
+  <data name="SpendMeMaybeSettings" xml:space="preserve">
+    <value>Spend Me Maybe 設定</value>
+  </data>
+  <data name="StartEachLineWithWaitAnd" xml:space="preserve">
+    <value>各行は / で始めてください。/waitや//mには対応しません。</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>実行状態: </value>
+  </data>
+  <data name="StopTracking" xml:space="preserve">
+    <value>登録解除</value>
+  </data>
+  <data name="Style" xml:space="preserve">
+    <value>スタイル</value>
+  </data>
+  <data name="Teleport" xml:space="preserve">
+    <value>テレポ</value>
+  </data>
+  <data name="TeleportCommands" xml:space="preserve">
+    <value>テレポコマンド</value>
+  </data>
+  <data name="Text" xml:space="preserve">
+    <value>文字</value>
+  </data>
+  <data name="TextColor" xml:space="preserve">
+    <value>文字色</value>
+  </data>
+  <data name="TextSize" xml:space="preserve">
+    <value>文字サイズ</value>
+  </data>
+  <data name="TheCommandFormatChangedOpenThe" xml:space="preserve">
+    <value>コピー形式が変更されました。右クリックし直してください</value>
+  </data>
+  <data name="TheGameIsNotReadyTo" xml:space="preserve">
+    <value>ゲームのコマンド受付が準備できていません。</value>
+  </data>
+  <data name="ThisHousingDestinationCannotBeIdentified" xml:space="preserve">
+    <value>この住宅の行き先は名前だけでは指定できません</value>
+  </data>
+  <data name="Threshold" xml:space="preserve">
+    <value>基準数</value>
+  </data>
+  <data name="ThresholdsAreInclusiveItemsRemainVisible" xml:space="preserve">
+    <value>以上・以下は同数を含みます。所持数が不明なら表示します。</value>
+  </data>
+  <data name="TopToBottom" xml:space="preserve">
+    <value>上から下</value>
+  </data>
+  <data name="Tracked" xml:space="preserve">
+    <value> 登録済</value>
+  </data>
+  <data name="TrackedItems" xml:space="preserve">
+    <value>貨幣設定</value>
+  </data>
+  <data name="TrackedItems2" xml:space="preserve">
+    <value>登録一覧</value>
+  </data>
+  <data name="Tracking" xml:space="preserve">
+    <value>登録管理</value>
+  </data>
+  <data name="UnavailableInThisEnvironmentCheckThe" xml:space="preserve">
+    <value>この環境では利用できません。ログを確認してください</value>
+  </data>
+  <data name="Unknown" xml:space="preserve">
+    <value>不明</value>
+  </data>
+  <data name="UnknownItemID" xml:space="preserve">
+    <value>不明な項目 ID {0}</value>
+  </data>
+  <data name="UseAddItemsToStartTracking" xml:space="preserve">
+    <value>「貨幣を追加」から登録してください。</value>
+  </data>
+  <data name="UseOneLowercaseWaitOfTo" xml:space="preserve">
+    <value>waitは小文字・整数1〜60秒で1つだけ指定してください。</value>
+  </data>
+  <data name="VisibilityRule" xml:space="preserve">
+    <value>表示条件</value>
+  </data>
+  <data name="WaitRemaining" xml:space="preserve">
+    <value>wait残り</value>
+  </data>
+  <data name="Waiting" xml:space="preserve">
+    <value>wait中</value>
+  </data>
+  <data name="WaitingForInventory" xml:space="preserve">
+    <value>所持品の読み込み待ち</value>
+  </data>
+  <data name="WaitingForItemCount" xml:space="preserve">
+    <value>所持数の読み込み待ち</value>
+  </data>
+  <data name="WaitingForKeyItems" xml:space="preserve">
+    <value>だいじなものの読み込み待ち</value>
+  </data>
+</root>

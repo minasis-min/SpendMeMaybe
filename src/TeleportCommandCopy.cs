@@ -33,16 +33,16 @@ public static class TeleportCommandCopy
         IReadOnlyList<TeleportCommandDestination> candidates, out string command, out string reason)
     {
         command = ""; reason = "";
-        if (!Enum.IsDefined(provider)) { reason = "コピー形式を選び直してください"; return false; }
+        if (!Enum.IsDefined(provider)) { reason = PluginText.Get("SelectTheCommandFormatAgain"); return false; }
         var name = selected.Name?.Trim() ?? "";
         if (selected.Id == 0 || string.IsNullOrWhiteSpace(name) || name.Length > 300 || name.Any(char.IsControl))
-        { reason = "行き先名を取得できません"; return false; }
+        { reason = PluginText.Get("DestinationNameUnavailable"); return false; }
         // Neither name-based command distinguishes wards/plots or apartment subindices.
         if (selected.SubIndex != 0 || selected.Ward != 0 || selected.Plot != 0)
-        { reason = "この住宅の行き先は名前だけでは指定できません"; return false; }
-        if (!candidates.Any(x => x.SameLocation(selected))) { reason = "行き先一覧を開き直してください"; return false; }
+        { reason = PluginText.Get("ThisHousingDestinationCannotBeIdentified"); return false; }
+        if (!candidates.Any(x => x.SameLocation(selected))) { reason = PluginText.Get("ReopenTheDestinationList"); return false; }
         if (provider == TeleportCommandProvider.Lifestream && name.IndexOfAny([',', '@']) >= 0)
-        { reason = "この行き先名はLifestreamのコマンドに使用できません"; return false; }
+        { reason = PluginText.Get("LifestreamDoesNotAcceptThisDestination"); return false; }
         // The displayed order may differ from a provider's unlocked list. Require every
         // matching location to be the selected one, even with partial-name matching.
         var matches = new List<TeleportCommandDestination>();
@@ -54,7 +54,7 @@ public static class TeleportCommandCopy
             if (!string.IsNullOrEmpty(candidate.Name) && candidate.Name.Contains(name, StringComparison.OrdinalIgnoreCase))
                 matches.Add(candidate);
         if (matches.Count == 0 || matches.Any(match => !match.SameLocation(selected)))
-        { reason = "同名・部分一致する別の行き先があるためコピーできません"; return false; }
+        { reason = PluginText.Get("AnotherDestinationMatchesThisNameThe"); return false; }
         command = (provider == TeleportCommandProvider.Teleporter ? "/tp " : "/li tp ") + name;
         return true;
     }

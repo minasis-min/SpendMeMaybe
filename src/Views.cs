@@ -1,5 +1,6 @@
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
+using Dalamud.Game;
 using Dalamud.Interface;
 using Dalamud.Interface.GameFonts;
 using Dalamud.Interface.ManagedFontAtlas;
@@ -16,13 +17,14 @@ namespace SpendMeMaybe;
 
 public sealed class Views : IDisposable
 {
-    private static WorkspaceDefinition Definition => new("SpendMeMaybe.Settings", "Spend Me Maybe 設定", "Spend Me\nMaybe",
+    private const float RegisteredColumnsBreakpoint = 600;
+    private static WorkspaceDefinition Definition => new("SpendMeMaybe.Settings", PluginText.Get("SpendMeMaybeSettings"), "Spend Me\nMaybe",
         $"Ver {typeof(Views).Assembly.GetName().Version?.ToString(3)}",
         [
-            Page("registered", "貨幣設定", FontAwesomeIcon.Coins),
-            Page("add", "貨幣を追加", FontAwesomeIcon.Plus),
-            new("layout", "レイアウト", FontAwesomeIcon.PaintBrush, [new("placement", "配置"), new("size", "スタイル")]),
-            new("extras", "追加機能", FontAwesomeIcon.PuzzlePiece, [new("teleport", "テレポ"), new("commands", "コマンド")])
+            Page("registered", PluginText.Get("TrackedItems"), FontAwesomeIcon.Coins),
+            Page("add", PluginText.Get("AddItems"), FontAwesomeIcon.Plus),
+            new("layout", PluginText.Get("Layout"), FontAwesomeIcon.PaintBrush, [new("placement", PluginText.Get("Placement")), new("size", PluginText.Get("Style"))]),
+            new("extras", PluginText.Get("Extras"), FontAwesomeIcon.PuzzlePiece, [new("teleport", PluginText.Get("Teleport")), new("commands", PluginText.Get("Commands"))])
         ]);
     private static WorkspacePage Page(string id, string label, FontAwesomeIcon icon) => new(id, label, icon, []);
     private readonly WorkspaceUi workspace;
@@ -33,7 +35,6 @@ public sealed class Views : IDisposable
     private readonly WorkspaceWindow window;
     private readonly WorkspaceFonts fonts;
     private readonly IFontHandle axisFont;
-    private static readonly UiChoice[] OverlayFontChoices = [new("default", "Dalamud標準"), new("axis", "FF14 Axis")];
     private static readonly Vector2[] OutlineDirections =
     [
         new(-1, 0), new(1, 0), new(0, -1), new(0, 1),
@@ -59,11 +60,8 @@ public sealed class Views : IDisposable
     private readonly OverlayGeometryCache geometry = new();
     private static readonly Func<string, Vector2> MeasureLabel = static text => ImGui.CalcTextSize(text);
     private bool rowsDirty = true, registeredDirty = true, disposed;
-    private static readonly UiChoice[] RuleChoices = [new("always", "条件なし"), new("above", "指定数以上"), new("below", "指定数以下")];
-    private static readonly UiChoice[] VisibilityChoices = [new("always", "常に表示"), new("show-above", "指定数以上で表示"), new("hide-above", "指定数以上で非表示"), new("show-below", "指定数以下で表示"), new("hide-below", "指定数以下で非表示")];
-    private static readonly UiChoice[] DirectionChoices = [new("down", "上から下"), new("up", "下から上"), new("right", "左から右"), new("left", "右から左")];
+    private UiChoice[] overlayFontChoices = [], ruleChoices = [], visibilityChoices = [], directionChoices = [], reclickChoices = [];
     private static readonly UiChoice[] ProviderChoices = [new("teleporter", "Teleporter"), new("lifestream", "Life Stream")];
-    private static readonly UiChoice[] ReclickChoices = [new("ignore", "無視する"), new("cancel", "現在の実行を中止する"), new("restart", "現在の実行を中止し、クリック先を実行する")];
     private Guid? selected;
     private Guid? commandEditorItem;
     private string commandEditorId = "";
@@ -73,7 +71,9 @@ public sealed class Views : IDisposable
     private bool commandsValid;
     private string commandError = "";
     private List<ItemInfo> results = [];
-    private int selectedToken;
+    private uint selectedTokenId;
+    private bool displayedEnglish;
+    private bool languageChanged;
     private UiChoiceGroup[]? tokenGroups;
     private readonly OverlayMoveGesture overlayMove = new();
     public bool ConfigOpen
@@ -94,6 +94,20 @@ public sealed class Views : IDisposable
                 ColumnWidths = new(settings.SettingsColumnWidths)
             });
         workspace.Persistence.SaveRequested += SaveUiPreferences;
+        workspace.SidebarAfterNavigation = () =>
+        {
+            workspace.Divider();
+            DrawLanguage();
+        };
+        workspace.ContentFooterHeight = width => store.Notice is { Length: > 0 } message
+            ? ui.GetSaveFailureFooterHeight(width, message, canRetry: false)
+            : 0;
+        workspace.ContentFooter = () =>
+        {
+            if (store.Notice is { Length: > 0 } message)
+                ui.SaveStatus("settings-save", UiSavePhase.Failed, message);
+        };
+        ApplyLanguage();
         try
         {
             fonts = new(pi);
@@ -142,17 +156,54 @@ public sealed class Views : IDisposable
     public void ClearReadings() { readings.Clear(); rowsDirty = registeredDirty = true; }
     public void Invalidate() { rowsDirty = registeredDirty = true; gesture.Cancel(); }
     public void CancelGesture() { gesture.Cancel(); overlayMove.Cancel(); }
-    private CountReading Reading(Guid id) => readings.GetValueOrDefault(id, new(null, "所持数の読み込み待ち"));
+    private CountReading Reading(Guid id) => readings.GetValueOrDefault(id, new(null, PluginText.Get("WaitingForItemCount")));
     public void Draw(bool loggedIn)
     {
+        if (languageChanged) ApplyLanguage();
         if (settings.Visible && loggedIn) DrawOverlay(); else CancelGesture();
         if (ConfigOpen) fonts.Draw(surfaces, drawSettings);
+    }
+    private void DrawLanguage()
+    {
+        var language = displayedEnglish ? 0 : 1;
+        if (!ui.LanguageSelector(ref language)) return;
+        settings.DisplayLanguage = language == 0 ? "en" : "ja";
+        languageChanged = true;
+        store.QueueSave(System.Diagnostics.Stopwatch.GetTimestamp());
+    }
+    private void ApplyLanguage()
+    {
+        if (languageChanged) PluginText.SetLanguage(settings.DisplayLanguage, japaneseClient: true);
+        displayedEnglish = PluginText.IsEnglish;
+        workspace.UseEnglish = displayedEnglish;
+        workspace.UpdateLabels(Definition);
+        overlayFontChoices = [new("default", PluginText.Get("DalamudDefault")), new("axis", "FF14 Axis")];
+        ruleChoices = [new("always", PluginText.Get("NoCondition")), new("above", PluginText.Get("AtOrAboveThreshold")), new("below", PluginText.Get("AtOrBelowThreshold"))];
+        visibilityChoices = [new("always", PluginText.Get("AlwaysShow")), new("show-above", PluginText.Get("ShowAtOrAboveThreshold")),
+            new("hide-above", PluginText.Get("HideAtOrAboveThreshold")), new("show-below", PluginText.Get("ShowAtOrBelowThreshold")),
+            new("hide-below", PluginText.Get("HideAtOrBelowThreshold"))];
+        directionChoices = [new("down", PluginText.Get("TopToBottom")), new("up", PluginText.Get("BottomToTop")),
+            new("right", PluginText.Get("LeftToRight")), new("left", PluginText.Get("RightToLeft"))];
+        reclickChoices = [new("ignore", PluginText.Get("Ignore")), new("cancel", PluginText.Get("CancelTheCurrentRun")),
+            new("restart", PluginText.Get("CancelAndRunTheClickedItem"))];
+        catalog.SetLanguage(displayedEnglish ? ClientLanguage.English : ClientLanguage.Japanese);
+        RefreshSearch();
+        tokenGroups = null;
+        checkedCommands = null;
+        Invalidate();
+        languageChanged = false;
+    }
+    private void RefreshSearch()
+    {
+        var query = search.Trim();
+        results = query.Length == 0 ? [] : catalog.All
+            .Where(item => item.Name.Contains(query, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(item => item.Id).ToList();
     }
     private void DrawSettingsContent()
     {
         var page = workspace.State.PageId;
-        if (store.Notice.Length > 0) workspace.Flow.Text(store.Notice);
-        if (page == "registered" && settings.Items.Count > 0 && workspace.AvailableWidth >= 520)
+        if (page == "registered" && settings.Items.Count > 0 && workspace.AvailableWidth >= RegisteredColumnsBreakpoint)
         {
             workspace.Columns("registered", 184, float.MaxValue, RegisteredList, RegisteredDetail);
             return;
@@ -164,7 +215,7 @@ public sealed class Views : IDisposable
             {
                 case "registered":
                     if (settings.Items.Count > 0)
-                        workspace.Card("registered-list", "登録一覧", 280, RegisteredList);
+                        workspace.Card("registered-list", PluginText.Get("TrackedItems2"), 280, RegisteredList);
                     RegisteredDetail();
                     break;
                 case "add": Search(); break;
@@ -199,7 +250,7 @@ public sealed class Views : IDisposable
                 registeredList.SelectedId = desired.ToString();
         }
         else registeredList.SelectedId = null;
-        var result = workspace.SearchableList("registered-items", registeredItems, registeredList, "登録した貨幣を検索");
+        var result = workspace.SearchableList("registered-items", registeredItems, registeredList, PluginText.Get("SearchTrackedItems"));
         selected = Guid.TryParse(registeredList.SelectedId, out var selection) ? selection : null;
         if (result.ToggledId is { } toggled && result.Enabled is { } enabled
             && Guid.TryParse(toggled, out var toggledId)
@@ -221,7 +272,7 @@ public sealed class Views : IDisposable
     }
     private void RegisteredDetail()
     {
-        if (settings.Items.Count == 0) { workspace.Flow.Text("「貨幣を追加」から登録してください。"); return; }
+        if (settings.Items.Count == 0) { workspace.Flow.Text(PluginText.Get("UseAddItemsToStartTracking")); return; }
         var e = settings.Items.Find(x => x.Id == selected) ?? settings.Items[0];
         selected = e.Id;
         var info = catalog.Find(e.ItemId);
@@ -229,29 +280,29 @@ public sealed class Views : IDisposable
         workspace.Card("display", "", 200, () =>
         {
             var enabled = e.Enabled ? 0 : 1;
-            if (ui.TwoOptionSwitch("item-enabled-" + e.Id, "有効", "無効", ref enabled))
+            if (ui.TwoOptionSwitch("item-enabled-" + e.Id, PluginText.Get("Enabled"), PluginText.Get("Disabled"), ref enabled))
             {
                 e.Enabled = enabled == 0;
                 changed();
             }
             if (info != null) { workspace.TextureIcon(ItemIcon(info), 32); workspace.SameLine(); }
-            workspace.HeadingText(info?.Name ?? $"不明な項目 ID {e.ItemId}", false);
-            workspace.Flow.Muted($"所持数: {Reading(e.Id).Text}");
-            if (ui.Checkbox("item-icon-only", "アイコンだけ表示", ref e.IconOnly)) changed();
+            workspace.HeadingText(info?.Name ?? PluginText.Format("UnknownItemID", e.ItemId), false);
+            workspace.Flow.Muted(PluginText.Format("Count", Reading(e.Id).Text));
+            if (ui.Checkbox("item-icon-only", PluginText.Get("ShowIconOnly"), ref e.IconOnly)) changed();
             int visibility = (int)e.Visibility;
-            if (ui.Dropdown("visibility", "表示条件", ref visibility, VisibilityChoices)) { e.Visibility = (VisibilityRule)visibility; changed(); }
-            if (e.Visibility != VisibilityRule.Always && ui.InputInt("visibility-threshold", "基準数", ref e.VisibilityThreshold, step: 1, min: 0, max: int.MaxValue)) changed();
-            workspace.Flow.Muted("以上・以下は同数を含みます。所持数が不明なら表示します。");
+            if (ui.Dropdown("visibility", PluginText.Get("VisibilityRule"), ref visibility, visibilityChoices)) { e.Visibility = (VisibilityRule)visibility; changed(); }
+            if (e.Visibility != VisibilityRule.Always && ui.InputInt("visibility-threshold", PluginText.Get("Threshold"), ref e.VisibilityThreshold, step: 1, min: 0, max: int.MaxValue)) changed();
+            workspace.Flow.Muted(PluginText.Get("ThresholdsAreInclusiveItemsRemainVisible"));
         });
-        workspace.Card("color", "文字色", 160, () =>
+        workspace.Card("color", PluginText.Get("TextColor"), 160, () =>
         {
-            if (ui.Checkbox("highlight", "条件に応じて色を変える", ref e.Highlight, enabled: !e.IconOnly)) changed();
+            if (ui.Checkbox("highlight", PluginText.Get("ChangeColorWhenTheConditionIs"), ref e.Highlight, enabled: !e.IconOnly)) changed();
             if (!e.Highlight) return;
             int rule = (int)e.Rule;
-            if (ui.Dropdown("rule", "色を変える条件", ref rule, RuleChoices, enabled: !e.IconOnly)) { e.Rule = (DisplayRule)rule; changed(); }
+            if (ui.Dropdown("rule", PluginText.Get("ColorRule"), ref rule, ruleChoices, enabled: !e.IconOnly)) { e.Rule = (DisplayRule)rule; changed(); }
             if (e.Rule == DisplayRule.Always) return;
-            if (ui.InputInt("threshold", "基準数", ref e.Threshold, step: 1, enabled: !e.IconOnly, min: 0, max: int.MaxValue)) changed();
-            if (ui.ColorInput("color", "文字色", ref e.WarningColor, enabled: !e.IconOnly)) changed();
+            if (ui.InputInt("threshold", PluginText.Get("Threshold"), ref e.Threshold, step: 1, enabled: !e.IconOnly, min: 0, max: int.MaxValue)) changed();
+            if (ui.ColorInput("color", PluginText.Get("TextColor"), ref e.WarningColor, enabled: !e.IconOnly)) changed();
         });
 
         if (commandEditorItem != e.Id)
@@ -260,17 +311,17 @@ public sealed class Views : IDisposable
             commandEditorId = e.Id.ToString();
             commandEditor = new();
         }
-        workspace.Card("click", "クリック", 240, () =>
+        workspace.Card("click", PluginText.Get("OnClick"), 240, () =>
         {
-            if (ui.InputCommands(commandEditorId, "コマンド（最大5行）", ref e.Command, commandEditor, height: 110, maxLength: 3000)) changed();
-            workspace.Flow.Muted("行末の <wait.1>〜<wait.60> で送信後に待機。処理の成功・完了は確認しません。");
-            workspace.Flow.Muted("例：/tp エーテライト名（Teleporter導入時）");
+            if (ui.InputCommands(commandEditorId, PluginText.Get("CommandsUpToLines"), ref e.Command, commandEditor, height: 110, maxLength: 3000)) changed();
+            workspace.Flow.Muted(PluginText.Get("EndALineWithWaitThrough"));
+            workspace.Flow.Muted(PluginText.Get("ExampleTpAetheryteNameWithTeleporter"));
             if (checkedCommands != e.Command) { checkedCommands = e.Command; commandsValid = CommandSequence.TryParseSteps(e.Command, out _, out commandError); }
             if (!string.IsNullOrWhiteSpace(e.Command) && !commandsValid) workspace.Flow.Text(commandError);
         });
-        workspace.Card("registration", "登録管理", 100, () =>
+        workspace.Card("registration", PluginText.Get("Tracking"), 100, () =>
         {
-            if (workspace.Flow.Command("remove", "登録解除", CommandRole.Destructive))
+            if (workspace.Flow.Command("remove", PluginText.Get("StopTracking"), CommandRole.Destructive))
             {
                 settings.Items.Remove(e);
                 readings.Remove(e.Id);
@@ -282,54 +333,48 @@ public sealed class Views : IDisposable
 
     private void Search()
     {
-        workspace.Card("tokens", "通貨リスト", 140, () =>
+        workspace.Card("tokens", PluginText.Get("CurrencyList"), 140, () =>
         {
             var tokens = catalog.CurrentTokens;
             if (tokens.Count > 0)
             {
                 tokenGroups ??= Enum.GetValues<CurrencyGroup>().Select(group => new UiChoiceGroup(CurrencyGroups.Name(group),
                     tokens.Where(token => token.Group == group).Select(token => new UiChoice(token.Id.ToString(), token.Name)).ToArray())).ToArray();
-                var token = tokens[selectedToken];
+                var token = catalog.Find(selectedTokenId) ?? tokens[0];
                 var key = token.Id.ToString();
-                if (ui.GroupedDropdown("current-token", "通貨", token.Name, ref key, tokenGroups))
+                if (ui.GroupedDropdown("current-token", PluginText.Get("Currency"), token.Name, ref key, tokenGroups))
                 {
                     var itemId = uint.Parse(key);
                     for (var i = 0; i < tokens.Count; i++)
                     {
                         if (tokens[i].Id != itemId) continue;
-                        selectedToken = i;
                         token = tokens[i];
+                        selectedTokenId = token.Id;
                         break;
                     }
                 }
                 workspace.TextureIcon(ItemIcon(token), 32);
                 workspace.SameLine();
                 var exists = settings.Items.Any(x => x.ItemId == token.Id);
-                if (workspace.Flow.Command("add-token", exists ? "登録済み" : "追加", CommandRole.Primary, enabled: !exists && settings.Items.Count < 200))
+                if (workspace.Flow.Command("add-token", exists ? PluginText.Get("AlreadyTracked") : PluginText.Get("Add"), CommandRole.Primary, enabled: !exists && settings.Items.Count < 200))
                     AddItem(token);
             }
             if (catalog.TokenError.Length > 0) workspace.Flow.Text(catalog.TokenError);
         });
 
-        workspace.Card("name-search", "名前で検索", 150, () =>
+        workspace.Card("name-search", PluginText.Get("SearchByName"), 150, () =>
         {
-            workspace.Flow.Muted("日本語名の一部で検索。旧貨幣・通常アイテム・だいじなものも追加できます。");
-            if (ui.SearchInput("search", ref search, "日本語名を入力", maxLength: 100))
-            {
-                var query = search.Trim();
-                results = query.Length == 0 ? [] : catalog.All
-                    .Where(item => item.Name.Contains(query, StringComparison.OrdinalIgnoreCase))
-                    .OrderBy(item => item.Id).ToList();
-            }
+            workspace.Flow.Muted(PluginText.Get("SearchByPartOfAnEnglish"));
+            if (ui.SearchInput("search", ref search, PluginText.Get("EnterAnEnglishName"), maxLength: 100)) RefreshSearch();
             if (catalog.Error.Length > 0) workspace.Flow.Text(catalog.Error);
-            workspace.Flow.Muted($"検索結果: {results.Count:N0}件（先頭200件） / 登録: {settings.Items.Count}/200件");
+            workspace.Flow.Muted(PluginText.Format("ResultsN0FirstShownTracked", results.Count, settings.Items.Count));
         });
         foreach (var result in results.Take(200))
         {
             workspace.TextureIcon(ItemIcon(result), 24);
             workspace.SameLine();
             var exists = settings.Items.Any(x => x.ItemId == result.Id);
-            if (workspace.Flow.Command("add-" + result.Id, $"{result.Name}  [ID {result.Id}]" + (exists ? " 登録済" : " 追加"),
+            if (workspace.Flow.Command("add-" + result.Id, $"{result.Name}  [ID {result.Id}]" + (exists ? PluginText.Get("Tracked") : PluginText.Get("Add2")),
                 enabled: !exists && settings.Items.Count < 200))
                 AddItem(result);
         }
@@ -345,37 +390,37 @@ public sealed class Views : IDisposable
     {
         if (workspace.State.TabId == "size")
         {
-            workspace.Card("text", "文字", 340, DrawTextStyle, ResetTextStyle);
-            workspace.Card("icon", "アイコン", 120, DrawIconStyle);
-            workspace.Card("spacing", "間隔", 120, DrawSpacingStyle);
-            workspace.Card("background", "背景", 120, DrawBackgroundStyle);
+            workspace.Card("text", PluginText.Get("Text"), 340, DrawTextStyle, ResetTextStyle);
+            workspace.Card("icon", PluginText.Get("Icons"), 120, DrawIconStyle);
+            workspace.Card("spacing", PluginText.Get("Spacing"), 120, DrawSpacingStyle);
+            workspace.Card("background", PluginText.Get("Background"), 120, DrawBackgroundStyle);
             return;
         }
-        workspace.Card("layout", "配置と表示", 400, DrawPlacement);
-        workspace.Card("inventory", "集計対象", 100, () =>
-            workspace.Flow.Muted("本人のバッグ内NQ＋HQ、貨幣、だいじなもの。装備・収集品・アーマリー・サドルバッグ・リテイナー・FCは含みません。"));
+        workspace.Card("layout", PluginText.Get("PlacementAndVisibility"), 400, DrawPlacement);
+        workspace.Card("inventory", PluginText.Get("ItemsCounted"), 100, () =>
+            workspace.Flow.Muted(PluginText.Get("CountsNQAndHQItemsIn")));
     }
 
     private void DrawPlacement()
     {
-        if (ui.Checkbox("visible", "オーバーレイを表示", ref settings.Visible)) changed();
-        if (ui.Checkbox("names", "貨幣名を表示", ref settings.ShowNames)) changed();
-        if (ui.Checkbox("count-before-icon", "所持数をアイコンの左に表示", ref settings.CountBeforeIcon)) changed();
-        workspace.Flow.Muted("貨幣名は「アイコンだけ表示」の項目には表示しません。");
-        ui.SectionHeader("配置", "");
+        if (ui.Checkbox("visible", PluginText.Get("ShowOverlay"), ref settings.Visible)) changed();
+        if (ui.Checkbox("names", PluginText.Get("ShowItemNames"), ref settings.ShowNames)) changed();
+        if (ui.Checkbox("count-before-icon", PluginText.Get("ShowTheCountToTheLeft"), ref settings.CountBeforeIcon)) changed();
+        workspace.Flow.Muted(PluginText.Get("NamesAreHiddenForIconOnly"));
+        ui.SectionHeader(PluginText.Get("Placement"), "");
         var demo = !settings.Locked;
-        if (ui.Checkbox("demo", "Demo（位置調整）", ref demo)) { settings.Locked = !demo; changed(); }
-        workspace.Flow.Muted(demo ? "有効な貨幣をすべて表示。タイトルバーをドラッグして移動できます。" : "通常表示：表示条件を適用し、左クリックでコマンドを実行できます。");
-        workspace.Flow.Muted("Alt＋ドラッグなら、通常表示でも移動できます。");
+        if (ui.Checkbox("demo", PluginText.Get("DemoPositioning"), ref demo)) { settings.Locked = !demo; changed(); }
+        workspace.Flow.Muted(demo ? PluginText.Get("ShowsAllEnabledItemsDragThe") : PluginText.Get("NormalModeAppliesVisibilityRulesLeft"));
+        workspace.Flow.Muted(PluginText.Get("AltDragToMoveTheOverlay"));
         var direction = (int)settings.Direction;
-        if (ui.RadioGroup("direction", "並べる方向", ref direction, DirectionChoices))
+        if (ui.RadioGroup("direction", PluginText.Get("Direction"), ref direction, directionChoices))
         {
             settings.Direction = (OverlayDirection)direction;
             changed();
         }
-        if (ui.Checkbox("icon-only-horizontal", "アイコンだけの項目を横に並べる", ref settings.IconOnlyHorizontal, enabled: settings.Direction is OverlayDirection.Down or OverlayDirection.Up)) changed();
-        workspace.Flow.Muted("上下方向でも、連続するアイコンは同じ行に並べます。");
-        if (workspace.Flow.Command("reset-position", "位置を画面左上に戻す"))
+        if (ui.Checkbox("icon-only-horizontal", PluginText.Get("ArrangeIconOnlyItemsSideBy"), ref settings.IconOnlyHorizontal, enabled: settings.Direction is OverlayDirection.Down or OverlayDirection.Up)) changed();
+        workspace.Flow.Muted(PluginText.Get("ConsecutiveIconsShareARowEven"));
+        if (workspace.Flow.Command("reset-position", PluginText.Get("MoveToTheTopLeft")))
         {
             var position = ImGui.GetMainViewport().Pos + new Vector2(100, 100);
             if (settings.PositionIsAnchor && settings.Position == position) return;
@@ -388,29 +433,29 @@ public sealed class Views : IDisposable
 
     private void DrawTextStyle()
     {
-        if (ui.Dropdown("font", "フォント", ref settings.TextFont, OverlayFontChoices)) changed();
-        ui.Field("textsize", "文字サイズ",
+        if (ui.Dropdown("font", PluginText.Get("Font"), ref settings.TextFont, overlayFontChoices)) changed();
+        ui.Field("textsize", PluginText.Get("TextSize"),
             () => { if (ui.InputFloat("value", "", ref settings.TextSize, step: 1, min: 10, max: 40)) changed(); },
             new() { Unit = "px", Reset = () => { if (Settings.RestoreSize(ref settings.TextSize, Defaults.TextSize)) changed(); } });
-        if (ui.Checkbox("outline", "文字に縁取りを付ける", ref settings.TextOutline)) changed();
-        if (ui.Slider("outline-strength", "縁取りの強さ", ref settings.OutlineStrength, .1f, 3, "%.1f", enabled: settings.TextOutline)) changed();
-        if (ui.ColorInput("outline-color", "縁取りの色", ref settings.OutlineColor, enabled: settings.TextOutline)) changed();
+        if (ui.Checkbox("outline", PluginText.Get("OutlineText"), ref settings.TextOutline)) changed();
+        if (ui.Slider("outline-strength", PluginText.Get("OutlineStrength"), ref settings.OutlineStrength, .1f, 3, "%.1f", enabled: settings.TextOutline)) changed();
+        if (ui.ColorInput("outline-color", PluginText.Get("OutlineColor"), ref settings.OutlineColor, enabled: settings.TextOutline)) changed();
     }
 
     private void ResetTextStyle() { if (settings.RestoreTextStyle(Defaults)) changed(); }
 
     private void DrawIconStyle() =>
-        ui.Field("iconsize", "アイコンサイズ",
+        ui.Field("iconsize", PluginText.Get("IconSize"),
             () => { if (ui.InputFloat("value", "", ref settings.IconSize, step: 1, min: 16, max: 96)) changed(); },
             new() { Unit = "px", Reset = () => { if (Settings.RestoreSize(ref settings.IconSize, Defaults.IconSize)) changed(); } });
 
     private void DrawSpacingStyle() =>
-        ui.Field("spacing", "項目の間隔",
+        ui.Field("spacing", PluginText.Get("ItemSpacing"),
             () => { if (ui.InputFloat("value", "", ref settings.Spacing, step: 1, min: 0, max: 60)) changed(); },
             new() { Unit = "px", Reset = () => { if (Settings.RestoreSize(ref settings.Spacing, Defaults.Spacing)) changed(); } });
 
     private void DrawBackgroundStyle() =>
-        ui.Field("background", "背景の濃さ", () =>
+        ui.Field("background", PluginText.Get("BackgroundOpacity"), () =>
         {
             var opacity = settings.Background * 100;
             if (ui.InputFloat("value", "", ref opacity, step: 5, min: 0, max: 100)) { settings.Background = opacity / 100; changed(); }
@@ -419,20 +464,20 @@ public sealed class Views : IDisposable
     private void Extras()
     {
         if (workspace.State.TabId == "commands")
-            workspace.Card("command-run", "コマンド実行", 320, DrawCommandOptions);
-        else workspace.Card("teleport", "テレポコマンド", 250, DrawTeleportOptions);
+            workspace.Card("command-run", PluginText.Get("CommandExecution"), 320, DrawCommandOptions);
+        else workspace.Card("teleport", PluginText.Get("TeleportCommands"), 250, DrawTeleportOptions);
     }
 
     private void DrawTeleportOptions()
     {
-        if (ui.Checkbox("teleport-copy-enabled", "テレポコマンドをコピーする", ref settings.TeleportCommandCopyEnabled)) changed();
+        if (ui.Checkbox("teleport-copy-enabled", PluginText.Get("EnableTeleportCommandCopying"), ref settings.TeleportCommandCopyEnabled)) changed();
         ui.Field("teleport-options", "", () =>
         {
-            workspace.Flow.Muted("テレポ一覧からエーテライト名を右クリックしてサブコマンド「コマンドをコピー」を選び、クリップボードにコピーします。コマンドはLife StreamとTeleporterから選択できます。");
-            workspace.Flow.Muted("コピーだけではテレポしません。実行には選択したプラグインが必要です。Teleporterの使用言語はゲームと揃えてください。");
-            workspace.Flow.Muted("共有ハウス・アパルトメントなど、名前だけで場所を指定できない候補はコピーできません。");
+            workspace.Flow.Muted(PluginText.Get("RightClickAnAetheryteInThe"));
+            workspace.Flow.Muted(PluginText.Get("PasteAndRunTheCommandWith"));
+            workspace.Flow.Muted(PluginText.Get("SomeDestinationsSuchAsSharedHouses"));
             var provider = (int)settings.TeleportCommandProvider;
-            if (ui.RadioGroup("teleport-provider", "使用するプラグイン", ref provider, ProviderChoices))
+            if (ui.RadioGroup("teleport-provider", PluginText.Get("CommandProvider"), ref provider, ProviderChoices))
             {
                 settings.TeleportCommandProvider = (TeleportCommandProvider)provider;
                 changed();
@@ -442,16 +487,16 @@ public sealed class Views : IDisposable
 
     private void DrawCommandOptions()
     {
-        if (workspace.Flow.Command("cancel-command-run", "実行を中止", enabled: scheduler.Active)) scheduler.Cancel("手動中止");
-        if (ui.InputInt("command-hold-timeout", "保留タイムアウト（秒）", ref settings.CommandHoldTimeoutSeconds, step: 1, min: 5, max: 120)) changed();
-        workspace.Flow.Muted("読み込み・ムービー中は保留し、復帰後0.5秒の確認で再開します。wait時間は保留に含みません。");
+        if (workspace.Flow.Command("cancel-command-run", PluginText.Get("CancelRun"), enabled: scheduler.Active)) scheduler.Cancel(PluginText.Get("CancelledManually"));
+        if (ui.InputInt("command-hold-timeout", PluginText.Get("HoldTimeoutSeconds"), ref settings.CommandHoldTimeoutSeconds, step: 1, min: 5, max: 120)) changed();
+        workspace.Flow.Muted(PluginText.Get("CommandsPauseDuringTransitionsAndCutscenes"));
         var behavior = (int)settings.CommandReclickBehavior;
-        if (ui.RadioGroup("reclick", "実行中のアイコンクリック", ref behavior, ReclickChoices))
+        if (ui.RadioGroup("reclick", PluginText.Get("ClickingAnIconDuringARun"), ref behavior, reclickChoices))
         {
             settings.CommandReclickBehavior = (ReclickBehavior)behavior;
             changed();
         }
-        workspace.Flow.Muted("切り替えても、すでに送ったコマンドは取り消せません。");
+        workspace.Flow.Muted(PluginText.Get("CommandsThatHaveAlreadyBeenSent"));
     }
     private ImTextureID? ItemIcon(ItemInfo info)
         => textures.GetFromGameIcon(new GameIconLookup(info.Icon)).GetWrapOrDefault()?.Handle;
@@ -523,7 +568,7 @@ public sealed class Views : IDisposable
         ImGui.SetNextWindowBgAlpha(settings.Background);
         var flags = ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse | ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoCollapse | ImGuiWindowFlags.NoFocusOnAppearing | ImGuiWindowFlags.NoNav;
         if (settings.Locked) flags |= ImGuiWindowFlags.NoTitleBar;
-        var visible = ImGui.Begin("Spend Me Maybe（Demo・位置調整）###SpendMeMaybe.Overlay", flags);
+        var visible = ImGui.Begin(PluginText.Get("SpendMeMaybeDemo"), flags);
         Guid hovered = Guid.Empty;
         try
         {
@@ -574,12 +619,12 @@ public sealed class Views : IDisposable
                     ui.Scale = scale;
                     ui.Tooltip(() =>
                     {
-                        ImGui.TextUnformatted(row.Name); ImGui.TextUnformatted("所持数: " + count.Text);
+                        ImGui.TextUnformatted(row.Name); ImGui.TextUnformatted(PluginText.Get("Count2") + count.Text);
                         if (count.Count == null) ImGui.TextUnformatted(count.Reason);
-                        ImGui.TextUnformatted(string.IsNullOrWhiteSpace(e.Command) ? "コマンド: 未設定" : "コマンド: " + e.Command);
-                        if (!settings.Locked) ImGui.TextUnformatted("Demo中はコマンドを実行しません。");
-                        ImGui.TextUnformatted("Alt＋ドラッグで移動できます。");
-                        ImGui.TextUnformatted("右クリックで設定を開きます。");
+                        ImGui.TextUnformatted(string.IsNullOrWhiteSpace(e.Command) ? PluginText.Get("CommandNone") : PluginText.Get("Command") + e.Command);
+                        if (!settings.Locked) ImGui.TextUnformatted(PluginText.Get("CommandsAreDisabledInDemoMode"));
+                        ImGui.TextUnformatted(PluginText.Get("AltDragToMove"));
+                        ImGui.TextUnformatted(PluginText.Get("RightClickToOpenSettings"));
                         DrawExecutionStatus();
                     });
                     if (settings.Locked && !movingThisFrame && !ImGui.GetIO().KeyAlt && ImGui.IsMouseClicked(ImGuiMouseButton.Left)) gesture.Begin(e.Id, ImGui.GetMousePos());
@@ -600,7 +645,7 @@ public sealed class Views : IDisposable
                 }
                 ImGui.SetCursorScreenPos(cursor); ImGui.Dummy(size);
             }
-            if (!hasVisible && !settings.Locked) ImGui.TextUnformatted("表示する貨幣がありません — 右クリックで設定");
+            if (!hasVisible && !settings.Locked) ImGui.TextUnformatted(PluginText.Get("NoItemsToDisplayRightClick"));
             if (ImGui.IsMouseReleased(ImGuiMouseButton.Left))
             {
                 if (gesture.Release(hovered, hovered != Guid.Empty, settings.Locked && !movingThisFrame && !ImGui.GetIO().KeyAlt))
@@ -618,19 +663,19 @@ public sealed class Views : IDisposable
         var status = scheduler.Status();
         if (status.State == CommandRunState.Idle) return;
         ImGui.Separator();
-        ImGui.TextUnformatted((scheduler.Active ? "実行中の貨幣: " : "直前の貨幣: ") + status.Currency);
+        ImGui.TextUnformatted((scheduler.Active ? PluginText.Get("CurrentItem") : PluginText.Get("LastItem")) + status.Currency);
         var description = status.State switch
         {
-            CommandRunState.Sending => "送信待ち",
-            CommandRunState.Waiting => "wait中",
-            CommandRunState.Holding => "保留中",
-            CommandRunState.Stabilizing => "再開確認中",
-            CommandRunState.Completed => "完了",
-            _ => "中止: " + status.Reason,
+            CommandRunState.Sending => PluginText.Get("Queued"),
+            CommandRunState.Waiting => PluginText.Get("Waiting"),
+            CommandRunState.Holding => PluginText.Get("OnHold"),
+            CommandRunState.Stabilizing => PluginText.Get("CheckingReadiness"),
+            CommandRunState.Completed => PluginText.Get("Complete"),
+            _ => PluginText.Get("Cancelled") + status.Reason,
         };
-        ImGui.TextUnformatted("実行状態: " + description);
-        var label = status.State switch { CommandRunState.Waiting => "wait残り", CommandRunState.Holding => "保留タイムアウトまで", CommandRunState.Stabilizing => "再開確認の残り", _ => "" };
-        if (label.Length > 0) ImGui.TextUnformatted($"{label}: {Math.Ceiling(status.RemainingSeconds * 10) / 10:0.0}秒");
+        ImGui.TextUnformatted(PluginText.Get("Status") + description);
+        var label = status.State switch { CommandRunState.Waiting => PluginText.Get("WaitRemaining"), CommandRunState.Holding => PluginText.Get("HoldTimeoutIn"), CommandRunState.Stabilizing => PluginText.Get("ReadinessCheckRemaining"), _ => "" };
+        if (label.Length > 0) ImGui.TextUnformatted(PluginText.Format("S", label, Math.Ceiling(status.RemainingSeconds * 10) / 10));
     }
     public void Dispose()
     {

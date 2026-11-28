@@ -42,6 +42,8 @@ public sealed class TrackedItem
 public sealed class Settings
 {
     public int Version = 6;
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? DisplayLanguage;
     public int CommandHoldTimeoutSeconds = 60;
     public ReclickBehavior CommandReclickBehavior;
     public bool PositionIsAnchor;
@@ -86,6 +88,7 @@ public sealed class Settings
     }
     public void Normalize()
     {
+        DisplayLanguage = PluginText.Normalize(DisplayLanguage);
         SettingsColumnWidths ??= [];
         if (SettingsColumnWidths.Remove("registered", out var legacyWidth))
             SettingsColumnWidths.TryAdd("registered//registered", legacyWidth);
@@ -125,7 +128,7 @@ public sealed class Settings
 }
 public readonly record struct CountReading(long? Count, string Reason = "")
 {
-    public string Text => Count?.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) ?? "不明";
+    public string Text => Count?.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) ?? PluginText.Get("Unknown");
 }
 public static class Rules
 {
@@ -243,11 +246,11 @@ public static class CommandSequence
         steps = []; error = "";
         if (string.IsNullOrWhiteSpace(text)) return false;
         var lines = text.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n').Where(line => !string.IsNullOrWhiteSpace(line)).ToArray();
-        if (lines.Length > MaxLines) { error = "コマンドは最大5件です。"; return false; }
+        if (lines.Length > MaxLines) { error = PluginText.Get("EnterUpToFiveCommands"); return false; }
         var parsed = new List<CommandStep>(lines.Length);
         foreach (var raw in lines)
         {
-            if (Encoding.UTF8.GetByteCount(raw) > 500) { error = "入力行はwaitを含めUTF-8で500バイト以内です。"; return false; }
+            if (Encoding.UTF8.GetByteCount(raw) > 500) { error = PluginText.Get("EachLineIncludingTheWaitMust"); return false; }
             var command = raw.Trim();
             var wait = 0;
             var start = -1;
@@ -261,18 +264,18 @@ public static class CommandSequence
             {
                 var suffix = command[start..];
                 if (start == 0 || !char.IsWhiteSpace(command[start - 1]) || !suffix.StartsWith("<wait.", StringComparison.Ordinal)
-                    || !suffix.EndsWith('>')) { error = "waitは行末に空白を挟んで <wait.1>〜<wait.60> と指定してください。"; return false; }
+                    || !suffix.EndsWith('>')) { error = PluginText.Get("AddASpaceBeforeWaitThrough"); return false; }
                 var number = suffix[6..^1];
                 if (number.Length is < 1 or > 2 || number[0] == '0' || number.Any(c => c is < '0' or > '9')
                     || !int.TryParse(number, out wait) || wait is < 1 or > 60)
-                { error = "waitは小文字・整数1〜60秒で1つだけ指定してください。"; return false; }
+                { error = PluginText.Get("UseOneLowercaseWaitOfTo"); return false; }
                 command = command[..start].TrimEnd();
             }
             var end = 0;
             while (end < command.Length && !char.IsWhiteSpace(command[end])) end++;
             var verb = command[..end];
             if (!Rules.ValidCommand(command) || verb.Equals("/wait", StringComparison.OrdinalIgnoreCase))
-            { error = "各行は / で始めてください。/waitや//mには対応しません。"; return false; }
+            { error = PluginText.Get("StartEachLineWithWaitAnd"); return false; }
             parsed.Add(new(command, wait));
         }
         steps = parsed.ToArray();
@@ -307,7 +310,7 @@ public enum CurrencyGroup { Common, Battle, NonBattle, Tribal, Other }
 public static class CurrencyGroups
 {
     public static string Name(CurrencyGroup group) => group switch
-    { CurrencyGroup.Common => "共通", CurrencyGroup.Battle => "戦闘", CurrencyGroup.NonBattle => "非戦闘", CurrencyGroup.Tribal => "友好部族", _ => "その他" };
+    { CurrencyGroup.Common => PluginText.Get("General"), CurrencyGroup.Battle => PluginText.Get("Combat"), CurrencyGroup.NonBattle => PluginText.Get("NonCombat"), CurrencyGroup.Tribal => PluginText.Get("AlliedSocieties"), _ => PluginText.Get("Other") };
     // Stable wallet IDs follow the in-game Currency tabs. Rotating tomestones and
     // society currencies are supplied from TomestonesItem and BeastTribe instead.
     public static CurrencyGroup Resolve(uint id, bool activeTomestone, bool tribalCurrency) =>

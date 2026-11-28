@@ -18,6 +18,8 @@ Spend Me Maybe is a Dalamud plugin that shows how many of your selected FFXIV cu
 
 You can also right-click the overlay to open settings.
 
+Expand the settings sidebar and use Language to switch between English and Japanese.
+
 ## Features
 
 - Shows icons and counts for currencies and items. You can show names, show icons only, or put counts on either side. In a vertical layout with counts on the left, the icons line up in one column.
@@ -33,8 +35,8 @@ You can also right-click the overlay to open settings.
 | --- | --- |
 | Gil, company seals, and tomestones | Select the currency from 「通貨リスト」 (Currency List). Set the text color to change when you reach a threshold. |
 | Bicolor gemstones and scrips | Select them from the Currency List. Set the item to appear only when you have enough for an exchange. |
-| Medicines, meals, aetheryte tickets, and dark matter | Enter part of the item's Japanese name under 「名前で検索」 (Search by Name). Set the item to appear at or below a threshold as a restock reminder. |
-| Key items such as Wondrous Tails | Search for a term such as `空想帳`. Set the item to appear when the count is at least 1 and enable the icon-only option. |
+| Medicines, meals, aetheryte tickets, and dark matter | Enter part of the item's name in the selected display language under 「名前で検索」 (Search by Name). Set the item to appear at or below a threshold as a restock reminder. |
+| Key items such as Wondrous Tails | Search for a term such as `Wondrous Tails` in English or `空想帳` in Japanese. Set the item to appear when the count is at least 1 and enable the icon-only option. |
 
 Counts cover the current character's currencies, regular items in their bags (NQ and HQ), and key items. Retainer inventories and chocobo saddlebags are excluded.
 

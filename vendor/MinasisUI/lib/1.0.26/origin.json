@@ -1,0 +1,9 @@
+{
+  "Version": "1.0.26",
+  "AssemblyVersion": "1.0.26.0",
+  "Integration": "Fixed DLL",
+  "Source": "Local MinasisUI/artifacts/library-1.0.26",
+  "DllSHA256": "409C501A1E7450DA2A9B3CE2E5D4EC2772B4C9AD801BCF2CE9567D421A6D1380",
+  "CheckedOn": "2026-11-28",
+  "SourceHashes": "ADOPTION.json"
+}

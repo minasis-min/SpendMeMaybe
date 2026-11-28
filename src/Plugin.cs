@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Dalamud.Game;
 using Dalamud.Game.Command;
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Plugin;
@@ -42,13 +43,16 @@ public sealed class Plugin : IDalamudPlugin
 #else
         var path = Path.Combine(pi.AssemblyLocation.DirectoryName!, "SpendMeMaybe.settings.json");
 #endif
-        store = new(path); settings = store.Load(); catalog = new(data);
+        store = new(path);
+        settings = store.Load();
+        PluginText.SetLanguage(settings.DisplayLanguage, client.ClientLanguage == ClientLanguage.Japanese);
+        catalog = new(data);
         readCommandEnvironment = ExecutionEnvironment; sendCommand = new SlashCommandAction(commands).Execute;
         views = new(pi, textures, settings, store, catalog, Changed, Submit, scheduler, PositionChanged);
         try
         {
             teleportCopy = new(contextMenus, data, client, log, gate, () => settings.TeleportCommandCopyEnabled, () => settings.TeleportCommandProvider);
-            registered = commands.AddHandler(Command, new CommandInfo(OnCommand) { HelpMessage = "Spend Me Maybeの設定を開く" });
+            registered = commands.AddHandler(Command, new CommandInfo(OnCommand) { HelpMessage = PluginText.Get("OpenSpendMeMaybeSettings") });
             if (!registered) throw new InvalidOperationException(Command + " は既に登録されています。");
             pi.UiBuilder.Draw += Draw;
             pi.UiBuilder.OpenConfigUi += Open;
@@ -61,7 +65,7 @@ public sealed class Plugin : IDalamudPlugin
     private void OnCommand(string command, string arguments) => Open();
     private void Open() { lock (gate) views.ConfigOpen = true; }
     private void CancelGesture() { lock (gate) views.CancelGesture(); }
-    private void PositionChanged() { store.QueueSave(Stopwatch.GetTimestamp()); scheduler.Cancel("設定変更"); }
+    private void PositionChanged() { store.QueueSave(Stopwatch.GetTimestamp()); scheduler.Cancel(PluginText.Get("SettingsChanged")); }
     private void Changed() { PositionChanged(); nextRead = 0; views.Invalidate(); }
     private void Submit(TrackedItem item)
     {
@@ -99,7 +103,7 @@ public sealed class Plugin : IDalamudPlugin
         var current = !client.IsLoggedIn ? 0 : player.IsLoaded && player.ContentId != 0 ? player.ContentId : character;
         if (current != character)
         {
-            scheduler.Cancel(current == 0 ? "ログアウト" : "キャラクター変更");
+            scheduler.Cancel(current == 0 ? PluginText.Get("LoggedOut") : PluginText.Get("CharacterChanged"));
             character = current; views.ClearReadings(); views.CancelGesture(); nextRead = 0;
         }
         var wasVisible = hudVisible;
@@ -107,7 +111,7 @@ public sealed class Plugin : IDalamudPlugin
         if (hudVisible && !wasVisible) nextRead = 0;
         if (!hudVisible) views.CancelGesture();
         try { if (scheduler.Active) scheduler.Tick(readCommandEnvironment, sendCommand); }
-        catch (Exception ex) { scheduler.Cancel("実行時エラー"); log.Error(ex, "コマンド実行を中止しました。再送しません。"); }
+        catch (Exception ex) { scheduler.Cancel(PluginText.Get("RuntimeError")); log.Error(ex, "コマンド実行を中止しました。再送しません。"); }
         if (disposed) return;
         var now = Stopwatch.GetTimestamp();
         views.UpdateSaveStatus(store.SavePending(settings, now));
@@ -117,7 +121,7 @@ public sealed class Plugin : IDalamudPlugin
         {
             if (!e.Enabled && !views.ConfigOpen) continue;
             var info = catalog.Find(e.ItemId);
-            views.SetReading(e, info == null ? new(null, "ゲームデータに存在しない項目") : InventoryReader.Read(info));
+            views.SetReading(e, info == null ? new(null, PluginText.Get("ItemMissingFromGameData")) : InventoryReader.Read(info));
         }
     }
     public void Dispose()
@@ -128,7 +132,7 @@ public sealed class Plugin : IDalamudPlugin
     {
         if (disposed) return;
         disposed = true;
-        scheduler.Cancel("プラグイン無効化");
+        scheduler.Cancel(PluginText.Get("PluginDisabled"));
 
         pi.UiBuilder.Draw -= Draw; pi.UiBuilder.OpenConfigUi -= Open; pi.UiBuilder.OpenMainUi -= Open;
         pi.UiBuilder.HideUi -= CancelGesture; framework.Update -= Update;

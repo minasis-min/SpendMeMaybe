@@ -1,0 +1,217 @@
+{
+  "Version": "1.0.26",
+  "AssemblyVersion": "1.0.26.0",
+  "Source": "MinasisUI local development source",
+  "DalamudReference": "Dalamud-15.0.3.6",
+  "DllSHA256": "409C501A1E7450DA2A9B3CE2E5D4EC2772B4C9AD801BCF2CE9567D421A6D1380",
+  "SourceFiles": [
+    {
+      "Path": "Directory.Build.props",
+      "SHA256": "9632103915D1C6709D498BF8405582F9D8290B66D80A65A7F1D7A5BE51541925"
+    },
+    {
+      "Path": "src/MinasisUI/ActionSurfaces.cs",
+      "SHA256": "7CCF8CC38C1B01CA30F212C752FE8EF0597D8C0B73DEDB3A36BF10E3E4D9C4F9"
+    },
+    {
+      "Path": "src/MinasisUI/CommandInput.cs",
+      "SHA256": "AE7B66A0FFA527998DBC8A81E7F35C05D410A738BFF0FBBB8F4501DF125AE587"
+    },
+    {
+      "Path": "src/MinasisUI/CommandInputNoWrap.cs",
+      "SHA256": "E46D24564FAED7493648765C2C46ADA3D93EA3B5E5FDB8D5853FBCC9F91A4A8F"
+    },
+    {
+      "Path": "src/MinasisUI/ControlDrawing.cs",
+      "SHA256": "A332E0D7DD6B1804C748251160F71CEFADC64C07FB737E06B832992AA998872C"
+    },
+    {
+      "Path": "src/MinasisUI/Feedback.cs",
+      "SHA256": "039D6C2B163F45B2C6CA1108D00670F8C58123DA762C83829B54EC44D100194D"
+    },
+    {
+      "Path": "src/MinasisUI/Fields.cs",
+      "SHA256": "E9E4F03A215162D7307C09D1BEFE2A905E1E799E0EEB2F2C49A0D0E21EDAA903"
+    },
+    {
+      "Path": "src/MinasisUI/GroupedFields.cs",
+      "SHA256": "7DF3FC9770EC17A7449F12773B94118DD8105EE9B01BF5F02F4DDD125AC1DD5B"
+    },
+    {
+      "Path": "src/MinasisUI/IconBrowser.cs",
+      "SHA256": "154652BB7FA0A4ABFB750C1394AF4363496E495CB6174B0D0BE0EC619BCB68C6"
+    },
+    {
+      "Path": "src/MinasisUI/LanguageSelector.cs",
+      "SHA256": "D48A123FDE882BA7A7A6DBD9EA276651FEEDF2774661CD3437BE4B4038E9DBCE"
+    },
+    {
+      "Path": "src/MinasisUI/MinasisUI.csproj",
+      "SHA256": "D2A58E74C3896C20208F59C2FB1D02053E352695F79CA71142B1EA786A4ACC5E"
+    },
+    {
+      "Path": "src/MinasisUI/NumericFeedback.cs",
+      "SHA256": "66C8FD4367CA8AA021E30470B239019BF53BF19F8378D2E0690397E767B3CABC"
+    },
+    {
+      "Path": "src/MinasisUI/ResetValueButton.cs",
+      "SHA256": "543D082C6CACC50D7D0D4B0D12CF330F4E4DB1369394AD00872D793C9A1EEC0D"
+    },
+    {
+      "Path": "src/MinasisUI/ScopedModalOverlay.cs",
+      "SHA256": "4A1B45099AE17266D7CD9F76C077CEF67A2BD99B2C9EC7216688A2DD236D193F"
+    },
+    {
+      "Path": "src/MinasisUI/SearchInput.cs",
+      "SHA256": "F074D0C1F4FF1190213B1CBB1A7F31242DEA60CBDCABDF21BA3CA220DF51D30D"
+    },
+    {
+      "Path": "src/MinasisUI/SettingsLayout.cs",
+      "SHA256": "6D9FD72E8C50423267B723C179FFF7E579F9908606A06AD86215ACF51A8EA47E"
+    },
+    {
+      "Path": "src/MinasisUI/SoftCharcoalFlow/Colors.cs",
+      "SHA256": "0A4DD8B7CA0EAF75BEB3ECB999B3557F658A2E018624E0B09F63281780BDAE2A"
+    },
+    {
+      "Path": "src/MinasisUI/SoftCharcoalFlow/Components.cs",
+      "SHA256": "2F6E2488A120C020FC9AD3463C05CCB24C17DD2590158E34C66C1FCB82D174BB"
+    },
+    {
+      "Path": "src/MinasisUI/SoftCharcoalFlow/FlowComponents.cs",
+      "SHA256": "FC7D953F68C9BC36CF52BB9435D07F80809F348C0AF01CA85B9DCFB269635549"
+    },
+    {
+      "Path": "src/MinasisUI/SoftCharcoalFlow/Icons.cs",
+      "SHA256": "F1B0AB17FBFE517911EBAF05DC57ECAFFD45B7D7112A3D1161B084F80CB5C047"
+    },
+    {
+      "Path": "src/MinasisUI/SoftCharcoalFlow/Language.cs",
+      "SHA256": "920F0991C042AE3357C5F02D109C92A576A805C7D859F8EC3496858C14D24A3F"
+    },
+    {
+      "Path": "src/MinasisUI/SoftCharcoalFlow/Navigation.cs",
+      "SHA256": "087D00CCEEDC6F0F2C0DF4C9FB7D1D9B928EAFE59D1F56DF86CB2422F31AD063"
+    },
+    {
+      "Path": "src/MinasisUI/SoftCharcoalFlow/SharedControls.cs",
+      "SHA256": "7DBB46B8F4FACC525A21BD4FFB4422028F8083FAF2A7735E0B8A24B4D6654A63"
+    },
+    {
+      "Path": "src/MinasisUI/SoftCharcoalFlow/StyleScope.cs",
+      "SHA256": "6BB465DE188864520E2873CA37A3E5095675BFEF03EE2DC69E90097312D85CBD"
+    },
+    {
+      "Path": "src/MinasisUI/SoftCharcoalFlow/Theme.cs",
+      "SHA256": "AFD09C67F95AA388B2C2C9E08C0E297414E2AEEC68B6B2E16B2F86CEC8B17BDB"
+    },
+    {
+      "Path": "src/MinasisUI/SoftCharcoalFlow/Typography.cs",
+      "SHA256": "F85CDC6472996E2F5C7A7031E9E6F942B7BD4E12A00F538F743040D114F563D6"
+    },
+    {
+      "Path": "src/MinasisUI/SoftCharcoalFlow/Ui.cs",
+      "SHA256": "CD5F58153BE716F3A7DC51D84E4E443C525BE930A22B51E31081D83D2F269618"
+    },
+    {
+      "Path": "src/MinasisUI/SoftCharcoalFlow/WindowState.cs",
+      "SHA256": "1DBCBE0986F97AB5CDDB23D16ABCDACB770A31691233609D573728027AE4E23C"
+    },
+    {
+      "Path": "src/MinasisUI/StyleScope.cs",
+      "SHA256": "C0264055CB0961EF14D8D52F83F7FE19DCA1D69AC53EA8E215E7E88930D13822"
+    },
+    {
+      "Path": "src/MinasisUI/TextureChoiceGrid.cs",
+      "SHA256": "F29FFE225628EC84C3E5A4950EA676C7B88EE059F4545139633EDE37B2CCF53D"
+    },
+    {
+      "Path": "src/MinasisUI/Theme.cs",
+      "SHA256": "BB78DDD51C18F77892CDA21AACECF16835CAE7280DE12079C73DE96EF9A55BA2"
+    },
+    {
+      "Path": "src/MinasisUI/TwoOptionSwitch.cs",
+      "SHA256": "EBD2610EE2F31BD30C027070707F19FFECE63C376CB5C5EAB68AE9B0CCB3B123"
+    },
+    {
+      "Path": "src/MinasisUI/Ui.cs",
+      "SHA256": "2E3A90760F9C30AC3C6C24662B3BE6B5848D3AA739087F712A5C7458EB244DF0"
+    },
+    {
+      "Path": "src/MinasisUI/UiHeadingFonts.cs",
+      "SHA256": "9736C4D298AA012C40444BE5D57D25A312FBED3DEA46617BE16539A8D08FED11"
+    },
+    {
+      "Path": "src/MinasisUI/UiResourceDisposal.cs",
+      "SHA256": "ECDDDE086D2D6EF3B8941AEA2DA288D4A0CCDCD59FDD7843C48FC701B48F565C"
+    },
+    {
+      "Path": "src/MinasisUI/UiRhythm.cs",
+      "SHA256": "50BE9E5DBC735032199F88A0985A07ACCDCC2A10F357870E6BCA3B29CDB568CB"
+    },
+    {
+      "Path": "src/MinasisUI/UndoHistory.cs",
+      "SHA256": "809BD5AF9F407714B6A962967B580B136FFF6E8CF201478D710374F20752926D"
+    },
+    {
+      "Path": "src/MinasisUI/Workspace/WorkspaceAdaptiveColumns.cs",
+      "SHA256": "AF42F3AF5D0FF3336858BF779980F993F7643CA32783C78FE24EA51541B26BF3"
+    },
+    {
+      "Path": "src/MinasisUI/Workspace/WorkspaceComponents.cs",
+      "SHA256": "8D653FB92621DF2FA8C0EF620FB87CA9D84A458088804BFB9CFE259D8F38348B"
+    },
+    {
+      "Path": "src/MinasisUI/Workspace/WorkspaceDefinition.cs",
+      "SHA256": "4152C2BE3C19F3849E7991E43D31573BC8B0021DD5945EB1F915644135BD7E20"
+    },
+    {
+      "Path": "src/MinasisUI/Workspace/WorkspaceDrag.cs",
+      "SHA256": "B59D18F3DF00C6D68A759970423ED300573894C037A4159162EC7DA152D4B884"
+    },
+    {
+      "Path": "src/MinasisUI/Workspace/WorkspaceFeedback.cs",
+      "SHA256": "B2E4EB7438559436D7016CBCEB448C45E2B9F4F3E4D13DDE43DFFC79BA460F69"
+    },
+    {
+      "Path": "src/MinasisUI/Workspace/WorkspaceFonts.cs",
+      "SHA256": "D83845A2DC69C22AFD9179DD2D981563340923DD67471A48795A68A75B46806D"
+    },
+    {
+      "Path": "src/MinasisUI/Workspace/WorkspaceList.cs",
+      "SHA256": "DE394E9627F562B84EE4C93DAF8816D89C2D218B45B5F2A13BDABA601434021D"
+    },
+    {
+      "Path": "src/MinasisUI/Workspace/WorkspaceMenu.cs",
+      "SHA256": "90E97619C2FA80EC97EA6A2EEF86E532A3B9AA7816042251D981F76732A8990E"
+    },
+    {
+      "Path": "src/MinasisUI/Workspace/WorkspacePersistence.cs",
+      "SHA256": "765D5C31AFBA07FE95DDFFB3FD0DE8A397E2E0012B786F53178822FF5BBC8CA7"
+    },
+    {
+      "Path": "src/MinasisUI/Workspace/WorkspaceRows.cs",
+      "SHA256": "3BA1B169BF915043C171C0F271A5C2DE5366CC0EA18AF91BBD191BC631174067"
+    },
+    {
+      "Path": "src/MinasisUI/Workspace/WorkspaceStatus.cs",
+      "SHA256": "C117EADAC9B23644A1FB8256159AECB22386FD81E5A50457262876C66EB143BB"
+    },
+    {
+      "Path": "src/MinasisUI/Workspace/WorkspaceSupport.cs",
+      "SHA256": "139C7F379B3413D89B393C31D7BF450A3997BB6719B75C7A05FAC63BBE04B792"
+    },
+    {
+      "Path": "src/MinasisUI/Workspace/WorkspaceUi.cs",
+      "SHA256": "09167A7670FD98E90E8A8B0CA2DF718B4944D9C1CA68AFE9FA0A181A1FD4C7A1"
+    },
+    {
+      "Path": "src/MinasisUI/Workspace/WorkspaceWindow.cs",
+      "SHA256": "60DCCAAB0A26A5DB121C9659D560213495C5C33BF419ABC1A0E3E5D76E147B52"
+    },
+    {
+      "Path": "src/MinasisUI/WrappedCommandEditor.cs",
+      "SHA256": "4D01FF557D36DD178D7BF511A1260CA28E17AC326F7EF80D4E6B06CF8A4E7EAC"
+    }
+  ]
+}

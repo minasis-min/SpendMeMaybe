@@ -1,0 +1,513 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="Add2" xml:space="preserve">
+    <value>  Add</value>
+  </data>
+  <data name="AddASpaceBeforeWaitThrough" xml:space="preserve">
+    <value>Add a space before &lt;wait.1&gt; through &lt;wait.60&gt; at the end of the line.</value>
+  </data>
+  <data name="AddItems" xml:space="preserve">
+    <value>Add Items</value>
+  </data>
+  <data name="AlliedSocieties" xml:space="preserve">
+    <value>Allied Societies</value>
+  </data>
+  <data name="AlreadyTracked" xml:space="preserve">
+    <value>Already tracked</value>
+  </data>
+  <data name="AltDragToMove" xml:space="preserve">
+    <value>Alt-drag to move.</value>
+  </data>
+  <data name="AltDragToMoveTheOverlay" xml:space="preserve">
+    <value>Alt-drag to move the overlay in normal mode.</value>
+  </data>
+  <data name="AlwaysShow" xml:space="preserve">
+    <value>Always show</value>
+  </data>
+  <data name="AnotherDestinationMatchesThisNameThe" xml:space="preserve">
+    <value>Another destination matches this name. The command cannot be copied.</value>
+  </data>
+  <data name="ArrangeIconOnlyItemsSideBy" xml:space="preserve">
+    <value>Arrange icon-only items side by side</value>
+  </data>
+  <data name="AtOrAboveThreshold" xml:space="preserve">
+    <value>At or above threshold</value>
+  </data>
+  <data name="AtOrBelowThreshold" xml:space="preserve">
+    <value>At or below threshold</value>
+  </data>
+  <data name="Background" xml:space="preserve">
+    <value>Background</value>
+  </data>
+  <data name="BackgroundOpacity" xml:space="preserve">
+    <value>Background opacity</value>
+  </data>
+  <data name="BottomToTop" xml:space="preserve">
+    <value>Bottom to top</value>
+  </data>
+  <data name="CancelAndRunTheClickedItem" xml:space="preserve">
+    <value>Cancel and run the clicked item</value>
+  </data>
+  <data name="CancelRun" xml:space="preserve">
+    <value>Cancel Run</value>
+  </data>
+  <data name="CancelTheCurrentRun" xml:space="preserve">
+    <value>Cancel the current run</value>
+  </data>
+  <data name="Cancelled" xml:space="preserve">
+    <value>Cancelled: </value>
+  </data>
+  <data name="CancelledManually" xml:space="preserve">
+    <value>Cancelled manually</value>
+  </data>
+  <data name="ChangeColorWhenTheConditionIs" xml:space="preserve">
+    <value>Change color when the condition is met</value>
+  </data>
+  <data name="CharacterChanged" xml:space="preserve">
+    <value>Character changed</value>
+  </data>
+  <data name="CheckingReadiness" xml:space="preserve">
+    <value>Checking readiness</value>
+  </data>
+  <data name="ClickingAnIconDuringARun" xml:space="preserve">
+    <value>Clicking an icon during a run</value>
+  </data>
+  <data name="ColorRule" xml:space="preserve">
+    <value>Color rule</value>
+  </data>
+  <data name="Combat" xml:space="preserve">
+    <value>Combat</value>
+  </data>
+  <data name="Command" xml:space="preserve">
+    <value>Command: </value>
+  </data>
+  <data name="CommandExecution" xml:space="preserve">
+    <value>Command Execution</value>
+  </data>
+  <data name="CommandNone" xml:space="preserve">
+    <value>Command: None</value>
+  </data>
+  <data name="CommandProvider" xml:space="preserve">
+    <value>Command provider</value>
+  </data>
+  <data name="Commands" xml:space="preserve">
+    <value>Commands</value>
+  </data>
+  <data name="CommandsAreDisabledInDemoMode" xml:space="preserve">
+    <value>Commands are disabled in Demo mode.</value>
+  </data>
+  <data name="CommandsPauseDuringTransitionsAndCutscenes" xml:space="preserve">
+    <value>Commands pause during transitions and cutscenes. They resume after the game is ready for 0.5 seconds. Command waits do not count toward the hold timeout.</value>
+  </data>
+  <data name="CommandsThatHaveAlreadyBeenSent" xml:space="preserve">
+    <value>Commands that have already been sent cannot be undone.</value>
+  </data>
+  <data name="CommandsUpToLines" xml:space="preserve">
+    <value>Commands (up to 5 lines)</value>
+  </data>
+  <data name="Complete" xml:space="preserve">
+    <value>Complete</value>
+  </data>
+  <data name="ConsecutiveIconsShareARowEven" xml:space="preserve">
+    <value>Consecutive icons share a row, even in a vertical layout.</value>
+  </data>
+  <data name="Copied" xml:space="preserve">
+    <value>Copied: </value>
+  </data>
+  <data name="CopyCommand" xml:space="preserve">
+    <value>Copy Command</value>
+  </data>
+  <data name="CouldNotCopyTheCommand" xml:space="preserve">
+    <value>Could not copy the command</value>
+  </data>
+  <data name="CouldNotLoadItemDataReload" xml:space="preserve">
+    <value>Could not load item data. Reload the plugin.</value>
+  </data>
+  <data name="CouldNotLoadKeyItemData" xml:space="preserve">
+    <value>Could not load key item data. Reload the plugin.</value>
+  </data>
+  <data name="CouldNotLoadSettingsAutosaveIs" xml:space="preserve">
+    <value>Could not load settings. Autosave is off to protect the original file. Disable the plugin before checking the file.</value>
+  </data>
+  <data name="CouldNotLoadTheCurrencyList" xml:space="preserve">
+    <value>Could not load the currency list. Use the name search below.</value>
+  </data>
+  <data name="CouldNotReadTheDestination" xml:space="preserve">
+    <value>Could not read the destination</value>
+  </data>
+  <data name="CouldNotReadTheItemCount" xml:space="preserve">
+    <value>Could not read the item count</value>
+  </data>
+  <data name="CouldNotSaveSettingsCheckThe" xml:space="preserve">
+    <value>Could not save settings. Check the available disk space and permissions.</value>
+  </data>
+  <data name="CouldNotVerifyTheInventory" xml:space="preserve">
+    <value>Could not verify the inventory</value>
+  </data>
+  <data name="CouldNotVerifyTheKeyItem" xml:space="preserve">
+    <value>Could not verify the key item inventory</value>
+  </data>
+  <data name="Count" xml:space="preserve">
+    <value>Count: {0}</value>
+  </data>
+  <data name="Count2" xml:space="preserve">
+    <value>Count: </value>
+  </data>
+  <data name="CountsNQAndHQItemsIn" xml:space="preserve">
+    <value>Counts NQ and HQ items in your bags, currencies, and key items. Excludes equipped gear, collectables, the Armoury Chest, saddlebags, retainers, and the free company chest.</value>
+  </data>
+  <data name="Currency" xml:space="preserve">
+    <value>Currency</value>
+  </data>
+  <data name="CurrencyList" xml:space="preserve">
+    <value>Currency List</value>
+  </data>
+  <data name="CurrentItem" xml:space="preserve">
+    <value>Current item: </value>
+  </data>
+  <data name="DalamudDefault" xml:space="preserve">
+    <value>Dalamud Default</value>
+  </data>
+  <data name="DemoPositioning" xml:space="preserve">
+    <value>Demo (positioning)</value>
+  </data>
+  <data name="DestinationNameUnavailable" xml:space="preserve">
+    <value>Destination name unavailable</value>
+  </data>
+  <data name="Direction" xml:space="preserve">
+    <value>Direction</value>
+  </data>
+  <data name="Disabled" xml:space="preserve">
+    <value>Disabled</value>
+  </data>
+  <data name="EachLineIncludingTheWaitMust" xml:space="preserve">
+    <value>Each line, including the wait, must be at most 500 bytes in UTF-8.</value>
+  </data>
+  <data name="EnableTeleportCommandCopying" xml:space="preserve">
+    <value>Enable teleport command copying</value>
+  </data>
+  <data name="Enabled" xml:space="preserve">
+    <value>Enabled</value>
+  </data>
+  <data name="EndALineWithWaitThrough" xml:space="preserve">
+    <value>End a line with &lt;wait.1&gt; through &lt;wait.60&gt; to pause after sending it. Commands are sent without checking their result.</value>
+  </data>
+  <data name="EnterAnEnglishName" xml:space="preserve">
+    <value>Enter an English name</value>
+  </data>
+  <data name="EnterUpToFiveCommands" xml:space="preserve">
+    <value>Enter up to five commands.</value>
+  </data>
+  <data name="ExampleTpAetheryteNameWithTeleporter" xml:space="preserve">
+    <value>Example: /tp aetheryte name (with Teleporter installed)</value>
+  </data>
+  <data name="Extras" xml:space="preserve">
+    <value>Extras</value>
+  </data>
+  <data name="Font" xml:space="preserve">
+    <value>Font</value>
+  </data>
+  <data name="General" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="HideAtOrAboveThreshold" xml:space="preserve">
+    <value>Hide at or above threshold</value>
+  </data>
+  <data name="HideAtOrBelowThreshold" xml:space="preserve">
+    <value>Hide at or below threshold</value>
+  </data>
+  <data name="HoldTimedOut" xml:space="preserve">
+    <value>Hold timed out</value>
+  </data>
+  <data name="HoldTimeoutIn" xml:space="preserve">
+    <value>Hold timeout in</value>
+  </data>
+  <data name="HoldTimeoutSeconds" xml:space="preserve">
+    <value>Hold timeout (seconds)</value>
+  </data>
+  <data name="IconClicked" xml:space="preserve">
+    <value>Icon clicked</value>
+  </data>
+  <data name="IconSize" xml:space="preserve">
+    <value>Icon size</value>
+  </data>
+  <data name="Icons" xml:space="preserve">
+    <value>Icons</value>
+  </data>
+  <data name="Idle" xml:space="preserve">
+    <value>Idle</value>
+  </data>
+  <data name="Ignore" xml:space="preserve">
+    <value>Ignore</value>
+  </data>
+  <data name="InventoryIsStillLoading" xml:space="preserve">
+    <value>Inventory is still loading</value>
+  </data>
+  <data name="InventoryUnavailable" xml:space="preserve">
+    <value>Inventory unavailable</value>
+  </data>
+  <data name="ItemCountUnavailable" xml:space="preserve">
+    <value>Item count unavailable</value>
+  </data>
+  <data name="ItemMissingFromGameData" xml:space="preserve">
+    <value>Item missing from game data</value>
+  </data>
+  <data name="ItemSpacing" xml:space="preserve">
+    <value>Item spacing</value>
+  </data>
+  <data name="ItemsCounted" xml:space="preserve">
+    <value>Items Counted</value>
+  </data>
+  <data name="KeyItemsAreStillLoading" xml:space="preserve">
+    <value>Key items are still loading</value>
+  </data>
+  <data name="LastItem" xml:space="preserve">
+    <value>Last item: </value>
+  </data>
+  <data name="Layout" xml:space="preserve">
+    <value>Layout</value>
+  </data>
+  <data name="LeftToRight" xml:space="preserve">
+    <value>Left to right</value>
+  </data>
+  <data name="LifestreamDoesNotAcceptThisDestination" xml:space="preserve">
+    <value>Lifestream does not accept this destination name</value>
+  </data>
+  <data name="LoggedOut" xml:space="preserve">
+    <value>Logged out</value>
+  </data>
+  <data name="MoveToTheTopLeft" xml:space="preserve">
+    <value>Move to the top left</value>
+  </data>
+  <data name="NamesAreHiddenForIconOnly" xml:space="preserve">
+    <value>Names are hidden for icon-only items.</value>
+  </data>
+  <data name="NoCondition" xml:space="preserve">
+    <value>No condition</value>
+  </data>
+  <data name="NoItemsToDisplayRightClick" xml:space="preserve">
+    <value>No items to display. Right-click for settings.</value>
+  </data>
+  <data name="NonCombat" xml:space="preserve">
+    <value>Non-combat</value>
+  </data>
+  <data name="NormalModeAppliesVisibilityRulesLeft" xml:space="preserve">
+    <value>Normal mode applies visibility rules. Left-click an item to run its commands.</value>
+  </data>
+  <data name="OnClick" xml:space="preserve">
+    <value>On Click</value>
+  </data>
+  <data name="OnHold" xml:space="preserve">
+    <value>On hold</value>
+  </data>
+  <data name="OpenSpendMeMaybeSettings" xml:space="preserve">
+    <value>Open Spend Me Maybe settings</value>
+  </data>
+  <data name="Other" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="OutlineColor" xml:space="preserve">
+    <value>Outline color</value>
+  </data>
+  <data name="OutlineStrength" xml:space="preserve">
+    <value>Outline strength</value>
+  </data>
+  <data name="OutlineText" xml:space="preserve">
+    <value>Outline text</value>
+  </data>
+  <data name="PasteAndRunTheCommandWith" xml:space="preserve">
+    <value>Paste and run the command with the selected plugin installed. Set Teleporter to the same language as the game.</value>
+  </data>
+  <data name="Placement" xml:space="preserve">
+    <value>Placement</value>
+  </data>
+  <data name="PlacementAndVisibility" xml:space="preserve">
+    <value>Placement and Visibility</value>
+  </data>
+  <data name="PluginDisabled" xml:space="preserve">
+    <value>Plugin disabled</value>
+  </data>
+  <data name="Queued" xml:space="preserve">
+    <value>Queued</value>
+  </data>
+  <data name="ReadinessCheckRemaining" xml:space="preserve">
+    <value>Readiness check remaining</value>
+  </data>
+  <data name="ReopenTheDestinationList" xml:space="preserve">
+    <value>Reopen the destination list</value>
+  </data>
+  <data name="ResultsN0FirstShownTracked" xml:space="preserve">
+    <value>Results: {0:N0} (first 200 shown) / Tracked: {1}/200</value>
+  </data>
+  <data name="RightClickAnAetheryteInThe" xml:space="preserve">
+    <value>Right-click an aetheryte in the Teleport list and choose Copy Command. Select the format for Lifestream or Teleporter.</value>
+  </data>
+  <data name="RightClickToOpenSettings" xml:space="preserve">
+    <value>Right-click to open settings.</value>
+  </data>
+  <data name="RightToLeft" xml:space="preserve">
+    <value>Right to left</value>
+  </data>
+  <data name="RuntimeError" xml:space="preserve">
+    <value>Runtime error</value>
+  </data>
+  <data name="S" xml:space="preserve">
+    <value>{0}: {1:0.0} s</value>
+  </data>
+  <data name="SearchByName" xml:space="preserve">
+    <value>Search by Name</value>
+  </data>
+  <data name="SearchByPartOfAnEnglish" xml:space="preserve">
+    <value>Search by part of an English name. You can add old currencies, regular items, and key items.</value>
+  </data>
+  <data name="SearchTrackedItems" xml:space="preserve">
+    <value>Search tracked items</value>
+  </data>
+  <data name="SelectTheCommandFormatAgain" xml:space="preserve">
+    <value>Select the command format again</value>
+  </data>
+  <data name="SettingsChanged" xml:space="preserve">
+    <value>Settings changed</value>
+  </data>
+  <data name="ShowAtOrAboveThreshold" xml:space="preserve">
+    <value>Show at or above threshold</value>
+  </data>
+  <data name="ShowAtOrBelowThreshold" xml:space="preserve">
+    <value>Show at or below threshold</value>
+  </data>
+  <data name="ShowIconOnly" xml:space="preserve">
+    <value>Show icon only</value>
+  </data>
+  <data name="ShowItemNames" xml:space="preserve">
+    <value>Show item names</value>
+  </data>
+  <data name="ShowOverlay" xml:space="preserve">
+    <value>Show overlay</value>
+  </data>
+  <data name="ShowTheCountToTheLeft" xml:space="preserve">
+    <value>Show the count to the left of the icon</value>
+  </data>
+  <data name="ShowsAllEnabledItemsDragThe" xml:space="preserve">
+    <value>Shows all enabled items. Drag the title bar to move the overlay.</value>
+  </data>
+  <data name="SomeDestinationsSuchAsSharedHouses" xml:space="preserve">
+    <value>Some destinations, such as shared houses and apartments, require more than a name and cannot be copied.</value>
+  </data>
+  <data name="Spacing" xml:space="preserve">
+    <value>Spacing</value>
+  </data>
+  <data name="SpendMeMaybeDemo" xml:space="preserve">
+    <value>Spend Me Maybe (Demo)###SpendMeMaybe.Overlay</value>
+  </data>
+  <data name="SpendMeMaybeSettings" xml:space="preserve">
+    <value>Spend Me Maybe Settings</value>
+  </data>
+  <data name="StartEachLineWithWaitAnd" xml:space="preserve">
+    <value>Start each line with /. /wait and //m are unsupported.</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status: </value>
+  </data>
+  <data name="StopTracking" xml:space="preserve">
+    <value>Stop Tracking</value>
+  </data>
+  <data name="Style" xml:space="preserve">
+    <value>Style</value>
+  </data>
+  <data name="Teleport" xml:space="preserve">
+    <value>Teleport</value>
+  </data>
+  <data name="TeleportCommands" xml:space="preserve">
+    <value>Teleport Commands</value>
+  </data>
+  <data name="Text" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="TextColor" xml:space="preserve">
+    <value>Text Color</value>
+  </data>
+  <data name="TextSize" xml:space="preserve">
+    <value>Text size</value>
+  </data>
+  <data name="TheCommandFormatChangedOpenThe" xml:space="preserve">
+    <value>The command format changed. Open the context menu again.</value>
+  </data>
+  <data name="TheGameIsNotReadyTo" xml:space="preserve">
+    <value>The game is not ready to accept commands.</value>
+  </data>
+  <data name="ThisHousingDestinationCannotBeIdentified" xml:space="preserve">
+    <value>This housing destination cannot be identified by name alone</value>
+  </data>
+  <data name="Threshold" xml:space="preserve">
+    <value>Threshold</value>
+  </data>
+  <data name="ThresholdsAreInclusiveItemsRemainVisible" xml:space="preserve">
+    <value>Thresholds are inclusive. Items remain visible when the count is unknown.</value>
+  </data>
+  <data name="TopToBottom" xml:space="preserve">
+    <value>Top to bottom</value>
+  </data>
+  <data name="Tracked" xml:space="preserve">
+    <value>  Tracked</value>
+  </data>
+  <data name="TrackedItems" xml:space="preserve">
+    <value>Tracked Items</value>
+  </data>
+  <data name="TrackedItems2" xml:space="preserve">
+    <value>Tracked Items</value>
+  </data>
+  <data name="Tracking" xml:space="preserve">
+    <value>Tracking</value>
+  </data>
+  <data name="UnavailableInThisEnvironmentCheckThe" xml:space="preserve">
+    <value>Unavailable in this environment. Check the log.</value>
+  </data>
+  <data name="Unknown" xml:space="preserve">
+    <value>Unknown</value>
+  </data>
+  <data name="UnknownItemID" xml:space="preserve">
+    <value>Unknown item (ID {0})</value>
+  </data>
+  <data name="UseAddItemsToStartTracking" xml:space="preserve">
+    <value>Use Add Items to start tracking an item.</value>
+  </data>
+  <data name="UseOneLowercaseWaitOfTo" xml:space="preserve">
+    <value>Use one lowercase wait of 1 to 60 whole seconds.</value>
+  </data>
+  <data name="VisibilityRule" xml:space="preserve">
+    <value>Visibility rule</value>
+  </data>
+  <data name="WaitRemaining" xml:space="preserve">
+    <value>Wait remaining</value>
+  </data>
+  <data name="Waiting" xml:space="preserve">
+    <value>Waiting</value>
+  </data>
+  <data name="WaitingForInventory" xml:space="preserve">
+    <value>Waiting for inventory</value>
+  </data>
+  <data name="WaitingForItemCount" xml:space="preserve">
+    <value>Waiting for item count</value>
+  </data>
+  <data name="WaitingForKeyItems" xml:space="preserve">
+    <value>Waiting for key items</value>
+  </data>
+</root>
