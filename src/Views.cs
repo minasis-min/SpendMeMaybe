@@ -42,6 +42,7 @@ public sealed class Views : IDisposable
     ];
     private readonly WorkspaceUi[] surfaces;
     private Ui ui => workspace.Controls;
+    private MinasisUI.FlowNewGen.FlowSettings form => workspace.SettingsForm;
     private static readonly Settings Defaults = new();
     private readonly ITextureProvider textures;
     private readonly Settings settings;
@@ -60,7 +61,8 @@ public sealed class Views : IDisposable
     private readonly OverlayGeometryCache geometry = new();
     private static readonly Func<string, Vector2> MeasureLabel = static text => ImGui.CalcTextSize(text);
     private bool rowsDirty = true, registeredDirty = true, disposed;
-    private UiChoice[] overlayFontChoices = [], ruleChoices = [], visibilityChoices = [], directionChoices = [], reclickChoices = [];
+    private SoftCharcoalFlowUiKit.UiChoice[] overlayFontChoices = [], ruleChoices = [], visibilityChoices = [];
+    private UiChoice[] directionChoices = [], reclickChoices = [];
     private static readonly UiChoice[] ProviderChoices = [new("teleporter", "Teleporter"), new("lifestream", "Life Stream")];
     private Guid? selected;
     private Guid? commandEditorItem;
@@ -215,7 +217,7 @@ public sealed class Views : IDisposable
             {
                 case "registered":
                     if (settings.Items.Count > 0)
-                        workspace.Card("registered-list", PluginText.Get("TrackedItems2"), 280, RegisteredList);
+                        workspace.Card("registered-list", PluginText.Get("TrackedItems2"), 280, RegisteredList, null, autoHeight: false);
                     RegisteredDetail();
                     break;
                 case "add": Search(); break;
@@ -279,30 +281,31 @@ public sealed class Views : IDisposable
         workspace.SelectionContext(registeredList, info?.Name ?? $"ID {e.ItemId}");
         workspace.Card("display", "", 200, () =>
         {
-            var enabled = e.Enabled ? 0 : 1;
-            if (ui.TwoOptionSwitch("item-enabled-" + e.Id, PluginText.Get("Enabled"), PluginText.Get("Disabled"), ref enabled))
-            {
-                e.Enabled = enabled == 0;
-                changed();
-            }
             if (info != null) { workspace.TextureIcon(ItemIcon(info), 32); workspace.SameLine(); }
             workspace.HeadingText(info?.Name ?? PluginText.Format("UnknownItemID", e.ItemId), false);
+            workspace.Badge(PluginText.IsEnglish ? "Selected" : "選択中", workspace.Flow.Theme.Accent, compact: true);
             workspace.Flow.Muted(PluginText.Format("Count", Reading(e.Id).Text));
-            if (ui.Checkbox("item-icon-only", PluginText.Get("ShowIconOnly"), ref e.IconOnly)) changed();
+            form.CardDivider();
+            if (form.Checkbox("item-enabled-" + e.Id, PluginText.Get("Enabled"), ref e.Enabled)) changed();
+            if (form.Checkbox("item-icon-only", PluginText.Get("ShowIconOnly"), ref e.IconOnly)) changed();
             int visibility = (int)e.Visibility;
-            if (ui.Dropdown("visibility", PluginText.Get("VisibilityRule"), ref visibility, visibilityChoices)) { e.Visibility = (VisibilityRule)visibility; changed(); }
-            if (e.Visibility != VisibilityRule.Always && ui.InputInt("visibility-threshold", PluginText.Get("Threshold"), ref e.VisibilityThreshold, step: 1, min: 0, max: int.MaxValue)) changed();
-            workspace.Flow.Muted(PluginText.Get("ThresholdsAreInclusiveItemsRemainVisible"));
+            if (form.Choice("visibility", PluginText.Get("VisibilityRule"), PluginText.Get("ThresholdsAreInclusiveItemsRemainVisible"), ref visibility, visibilityChoices)) { e.Visibility = (VisibilityRule)visibility; changed(); }
+            if (e.Visibility != VisibilityRule.Always && form.Integer("visibility-threshold", PluginText.Get("Threshold"), ref e.VisibilityThreshold, min: 0)) changed();
         });
         workspace.Card("color", PluginText.Get("TextColor"), 160, () =>
         {
-            if (ui.Checkbox("highlight", PluginText.Get("ChangeColorWhenTheConditionIs"), ref e.Highlight, enabled: !e.IconOnly)) changed();
+            if (form.Checkbox("highlight", PluginText.Get("ChangeColorWhenTheConditionIs"), ref e.Highlight, enabled: !e.IconOnly)) changed();
             if (!e.Highlight) return;
-            int rule = (int)e.Rule;
-            if (ui.Dropdown("rule", PluginText.Get("ColorRule"), ref rule, ruleChoices, enabled: !e.IconOnly)) { e.Rule = (DisplayRule)rule; changed(); }
-            if (e.Rule == DisplayRule.Always) return;
-            if (ui.InputInt("threshold", PluginText.Get("Threshold"), ref e.Threshold, step: 1, enabled: !e.IconOnly, min: 0, max: int.MaxValue)) changed();
-            if (ui.ColorInput("color", PluginText.Get("TextColor"), ref e.WarningColor, enabled: !e.IconOnly)) changed();
+            ImGui.BeginDisabled(e.IconOnly);
+            try
+            {
+                int rule = (int)e.Rule;
+                if (form.Choice("rule", PluginText.Get("ColorRule"), "", ref rule, ruleChoices)) { e.Rule = (DisplayRule)rule; changed(); }
+                if (e.Rule == DisplayRule.Always) return;
+                if (form.Integer("threshold", PluginText.Get("Threshold"), ref e.Threshold, min: 0)) changed();
+                if (ui.ColorInput("color", PluginText.Get("TextColor"), ref e.WarningColor)) changed();
+            }
+            finally { ImGui.EndDisabled(); }
         });
 
         if (commandEditorItem != e.Id)
@@ -313,8 +316,10 @@ public sealed class Views : IDisposable
         }
         workspace.Card("click", PluginText.Get("OnClick"), 240, () =>
         {
-            if (ui.InputCommands(commandEditorId, PluginText.Get("CommandsUpToLines"), ref e.Command, commandEditor, height: 110, maxLength: 3000)) changed();
-            workspace.Flow.Muted(PluginText.Get("EndALineWithWaitThrough"));
+            form.Editor(commandEditorId, PluginText.Get("CommandsUpToLines"), PluginText.Get("EndALineWithWaitThrough"), () =>
+            {
+                if (ui.InputCommands("commands", "", ref e.Command, commandEditor, height: 110, maxLength: 3000)) changed();
+            });
             workspace.Flow.Muted(PluginText.Get("ExampleTpAetheryteNameWithTeleporter"));
             if (checkedCommands != e.Command) { checkedCommands = e.Command; commandsValid = CommandSequence.TryParseSteps(e.Command, out _, out commandError); }
             if (!string.IsNullOrWhiteSpace(e.Command) && !commandsValid) workspace.Flow.Text(commandError);
@@ -342,7 +347,15 @@ public sealed class Views : IDisposable
                     tokens.Where(token => token.Group == group).Select(token => new UiChoice(token.Id.ToString(), token.Name)).ToArray())).ToArray();
                 var token = catalog.Find(selectedTokenId) ?? tokens[0];
                 var key = token.Id.ToString();
-                if (ui.GroupedDropdown("current-token", PluginText.Get("Currency"), token.Name, ref key, tokenGroups))
+                var previewWidth = 0f;
+                var selectedTokenChanged = false;
+                form.Editor("current-token", PluginText.Get("Currency"), "", () =>
+                {
+                    ImGui.SetNextItemWidth(-1);
+                    selectedTokenChanged = ui.GroupedDropdown("choice", "", token.Name, ref key, tokenGroups);
+                    previewWidth = ImGui.GetItemRectSize().X - ImGui.GetFrameHeight() - ui.Metrics.Px(16);
+                });
+                if (selectedTokenChanged)
                 {
                     var itemId = uint.Parse(key);
                     for (var i = 0; i < tokens.Count; i++)
@@ -353,10 +366,12 @@ public sealed class Views : IDisposable
                         break;
                     }
                 }
+                if (ImGui.CalcTextSize(token.Name).X > previewWidth) workspace.Flow.Muted(token.Name);
                 workspace.TextureIcon(ItemIcon(token), 32);
-                workspace.SameLine();
                 var exists = settings.Items.Any(x => x.ItemId == token.Id);
-                if (workspace.Flow.Command("add-token", exists ? PluginText.Get("AlreadyTracked") : PluginText.Get("Add"), CommandRole.Primary, enabled: !exists && settings.Items.Count < 200))
+                if (exists) workspace.Badge(PluginText.Get("AlreadyTracked"), workspace.Flow.Theme.Muted);
+                else if (workspace.Flow.Command("add-token", PluginText.Get("Add"), CommandRole.Primary,
+                    enabled: settings.Items.Count < 200, glyph: FontAwesomeIcon.Plus.ToIconString()))
                     AddItem(token);
             }
             if (catalog.TokenError.Length > 0) workspace.Flow.Text(catalog.TokenError);
@@ -403,13 +418,14 @@ public sealed class Views : IDisposable
 
     private void DrawPlacement()
     {
-        if (ui.Checkbox("visible", PluginText.Get("ShowOverlay"), ref settings.Visible)) changed();
-        if (ui.Checkbox("names", PluginText.Get("ShowItemNames"), ref settings.ShowNames)) changed();
-        if (ui.Checkbox("count-before-icon", PluginText.Get("ShowTheCountToTheLeft"), ref settings.CountBeforeIcon)) changed();
+        if (form.Checkbox("visible", PluginText.Get("ShowOverlay"), ref settings.Visible)) changed();
+        if (form.Checkbox("names", PluginText.Get("ShowItemNames"), ref settings.ShowNames)) changed();
+        if (form.Checkbox("count-before-icon", PluginText.Get("ShowTheCountToTheLeft"), ref settings.CountBeforeIcon)) changed();
         workspace.Flow.Muted(PluginText.Get("NamesAreHiddenForIconOnly"));
+        form.CardDivider();
         ui.SectionHeader(PluginText.Get("Placement"), "");
         var demo = !settings.Locked;
-        if (ui.Checkbox("demo", PluginText.Get("DemoPositioning"), ref demo)) { settings.Locked = !demo; changed(); }
+        if (form.Checkbox("demo", PluginText.Get("DemoPositioning"), ref demo)) { settings.Locked = !demo; changed(); }
         workspace.Flow.Muted(demo ? PluginText.Get("ShowsAllEnabledItemsDragThe") : PluginText.Get("NormalModeAppliesVisibilityRulesLeft"));
         workspace.Flow.Muted(PluginText.Get("AltDragToMoveTheOverlay"));
         var direction = (int)settings.Direction;
@@ -418,7 +434,7 @@ public sealed class Views : IDisposable
             settings.Direction = (OverlayDirection)direction;
             changed();
         }
-        if (ui.Checkbox("icon-only-horizontal", PluginText.Get("ArrangeIconOnlyItemsSideBy"), ref settings.IconOnlyHorizontal, enabled: settings.Direction is OverlayDirection.Down or OverlayDirection.Up)) changed();
+        if (form.Checkbox("icon-only-horizontal", PluginText.Get("ArrangeIconOnlyItemsSideBy"), ref settings.IconOnlyHorizontal, enabled: settings.Direction is OverlayDirection.Down or OverlayDirection.Up)) changed();
         workspace.Flow.Muted(PluginText.Get("ConsecutiveIconsShareARowEven"));
         if (workspace.Flow.Command("reset-position", PluginText.Get("MoveToTheTopLeft")))
         {
@@ -433,33 +449,40 @@ public sealed class Views : IDisposable
 
     private void DrawTextStyle()
     {
-        if (ui.Dropdown("font", PluginText.Get("Font"), ref settings.TextFont, overlayFontChoices)) changed();
-        ui.Field("textsize", PluginText.Get("TextSize"),
-            () => { if (ui.InputFloat("value", "", ref settings.TextSize, step: 1, min: 10, max: 40)) changed(); },
-            new() { Unit = "px", Reset = () => { if (Settings.RestoreSize(ref settings.TextSize, Defaults.TextSize)) changed(); } });
-        if (ui.Checkbox("outline", PluginText.Get("OutlineText"), ref settings.TextOutline)) changed();
-        if (ui.Slider("outline-strength", PluginText.Get("OutlineStrength"), ref settings.OutlineStrength, .1f, 3, "%.1f", enabled: settings.TextOutline)) changed();
+        if (form.Choice("font", PluginText.Get("Font"), "", ref settings.TextFont, overlayFontChoices)) changed();
+        DrawSize("textsize", PluginText.Get("TextSize"), ref settings.TextSize, Defaults.TextSize, 10, 40);
+        form.CardDivider();
+        if (form.EnabledSlider("outline-strength", PluginText.Get("OutlineStrength"), ref settings.TextOutline, ref settings.OutlineStrength, .1f, 3, "%.1f")) changed();
         if (ui.ColorInput("outline-color", PluginText.Get("OutlineColor"), ref settings.OutlineColor, enabled: settings.TextOutline)) changed();
     }
 
     private void ResetTextStyle() { if (settings.RestoreTextStyle(Defaults)) changed(); }
 
+    private void DrawSize(string id, string label, ref float value, float fallback, float minimum, float maximum)
+    {
+        if (form.Decimal(id, label + " (px)", ref value, step: 1, min: minimum, max: maximum)) changed();
+        if (ResetValue(id) && Settings.RestoreSize(ref value, fallback)) changed();
+    }
+
+    private bool ResetValue(string id) => ui.ResetValueButton(id + "-reset",
+        PluginText.IsEnglish ? "Reset to default" : "既定値に戻す");
+
     private void DrawIconStyle() =>
-        ui.Field("iconsize", PluginText.Get("IconSize"),
-            () => { if (ui.InputFloat("value", "", ref settings.IconSize, step: 1, min: 16, max: 96)) changed(); },
-            new() { Unit = "px", Reset = () => { if (Settings.RestoreSize(ref settings.IconSize, Defaults.IconSize)) changed(); } });
+        DrawSize("iconsize", PluginText.Get("IconSize"), ref settings.IconSize, Defaults.IconSize, 16, 96);
 
     private void DrawSpacingStyle() =>
-        ui.Field("spacing", PluginText.Get("ItemSpacing"),
-            () => { if (ui.InputFloat("value", "", ref settings.Spacing, step: 1, min: 0, max: 60)) changed(); },
-            new() { Unit = "px", Reset = () => { if (Settings.RestoreSize(ref settings.Spacing, Defaults.Spacing)) changed(); } });
+        DrawSize("spacing", PluginText.Get("ItemSpacing"), ref settings.Spacing, Defaults.Spacing, 0, 60);
 
-    private void DrawBackgroundStyle() =>
-        ui.Field("background", PluginText.Get("BackgroundOpacity"), () =>
+    private void DrawBackgroundStyle()
+    {
+        var opacity = settings.Background * 100;
+        if (form.Decimal("background", PluginText.Get("BackgroundOpacity") + " (%)", ref opacity, step: 5, min: 0, max: 100))
         {
-            var opacity = settings.Background * 100;
-            if (ui.InputFloat("value", "", ref opacity, step: 5, min: 0, max: 100)) { settings.Background = opacity / 100; changed(); }
-        }, new() { Unit = "%", Reset = () => { if (Settings.RestoreSize(ref settings.Background, Defaults.Background)) changed(); } });
+            settings.Background = opacity / 100;
+            changed();
+        }
+        if (ResetValue("background") && Settings.RestoreSize(ref settings.Background, Defaults.Background)) changed();
+    }
 
     private void Extras()
     {
@@ -470,7 +493,7 @@ public sealed class Views : IDisposable
 
     private void DrawTeleportOptions()
     {
-        if (ui.Checkbox("teleport-copy-enabled", PluginText.Get("EnableTeleportCommandCopying"), ref settings.TeleportCommandCopyEnabled)) changed();
+        if (form.Checkbox("teleport-copy-enabled", PluginText.Get("EnableTeleportCommandCopying"), ref settings.TeleportCommandCopyEnabled)) changed();
         ui.Field("teleport-options", "", () =>
         {
             workspace.Flow.Muted(PluginText.Get("RightClickAnAetheryteInThe"));
@@ -488,7 +511,7 @@ public sealed class Views : IDisposable
     private void DrawCommandOptions()
     {
         if (workspace.Flow.Command("cancel-command-run", PluginText.Get("CancelRun"), enabled: scheduler.Active)) scheduler.Cancel(PluginText.Get("CancelledManually"));
-        if (ui.InputInt("command-hold-timeout", PluginText.Get("HoldTimeoutSeconds"), ref settings.CommandHoldTimeoutSeconds, step: 1, min: 5, max: 120)) changed();
+        if (form.Integer("command-hold-timeout", PluginText.Get("HoldTimeoutSeconds"), ref settings.CommandHoldTimeoutSeconds, min: 5, max: 120)) changed();
         workspace.Flow.Muted(PluginText.Get("CommandsPauseDuringTransitionsAndCutscenes"));
         var behavior = (int)settings.CommandReclickBehavior;
         if (ui.RadioGroup("reclick", PluginText.Get("ClickingAnIconDuringARun"), ref behavior, reclickChoices))

@@ -1,6 +1,6 @@
 {
   "Author": "min", "Name": "Spend Me Maybe", "InternalName": "SpendMeMaybe",
-  "AssemblyVersion": "0.9.1.0", "DalamudApiLevel": 15, "ApplicableVersion": "any",
+  "AssemblyVersion": "0.9.2.0", "DalamudApiLevel": 15, "ApplicableVersion": "any",
   "Punchline": "Track currency and exchange item counts / 貨幣・交換アイテムの所持数を表示",
   "Description": "Shows item counts and thresholds in an overlay. Click an icon to run its saved command. Run /spendmemaybe to open settings.\n\n所持数としきい値をオーバーレイ表示し、アイコンクリックで登録コマンドを実行します。/spendmemaybe で設定を開きます。",
   "Tags": ["currency", "overlay", "items"]
